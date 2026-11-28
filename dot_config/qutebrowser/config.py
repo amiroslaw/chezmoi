@@ -367,7 +367,7 @@ config.bind('sj', 'mode-enter caret ;; /target_word ;; enter')
 # ======================= SEARCH bindings ============= {{{
 # tip. Define one letter for the most common engine in a group np. x , alternaties can have double charcter bindings that start with a different but the same charcter `if`
 c.url.searchengines = {
-    'DEFAULT': 'https://search.brave.com/search?q={}',
+    'DEFAULT': 'https://www.google.com/search?q={}',
 
     # commerce - common bindings
     'a': 'https://allegro.pl/listing?string={}',
