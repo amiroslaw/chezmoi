@@ -14,10 +14,10 @@
 
 (defn- primary
   [{opts :opts}]
-  (let [primary (exec! "wl-paste --primary")]
+  (let [primary (exec! "wl-paste" "--primary")]
     (if (:paste opts)
       (do
-       (exec! "sleep 0.100")
+       (exec! "sleep" "0.100")
         ; shift+insert -  primary clipboard
         (exec! "ydotool key 42:1 110:1 110:0 42:0")
         (println primary))
@@ -25,7 +25,7 @@
 
 (defn- list-clip-id []
   {:post [(sequential? %)]}
-  (->> (exec! "clipcatctl list")
+  (->> (exec! "clipcatctl" "list")
        str/split-lines
        (map #(str/split % #":"))
        (map first)))
@@ -33,7 +33,7 @@
 (defn- get-clip
   [id]
   {:pre [(string? id)], :post [(string? %)]}
-  (exec! "clipcatctl get" id))
+  (exec! "clipcatctl" "get" id))
 
 (defn- last-clip [] (get-clip (first (list-clip-id))))
 
@@ -44,7 +44,7 @@
      (do 
        ; (exec! "sleep 0.100")
          ; ctrl+v
-         (exec! "ydotool key 29:1 47:1 47:0 29:0")
+         (exec! "ydotool" "key" "29:1" "47:1" "47:0" "29:0")
          ; (exec! "clipcatctl insert -k primary" clip)
          ;       'xdotool sleep 0.100 key --clearmodifiers ctrl+v'
          (println clip))
@@ -57,10 +57,10 @@
          previous
          get-clip
          str/trim
-         (exec! "clipcatctl insert")))
+         (exec! "clipcatctl" "insert")))
   (paste-clip opts))
 
-(defn- menu [{opts :opts}] (exec! "clipcat-menu insert") (paste-clip opts))
+(defn- menu [{opts :opts}] (exec! "clipcat-menu" "insert") (paste-clip opts))
 
 (defn- join
   [{opts :opts}]

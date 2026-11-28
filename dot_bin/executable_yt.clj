@@ -59,7 +59,7 @@
 ;; todo, change to clipcat
 (defn- clipboard [type]
   {:pre [(string? type)]}
-  (exec! (str "clipcat.clj " type)))
+  (exec! "clipcat.clj" type))
   ; (exec! (str "clipster --output -m '' --" type)))
 
 ;; Data Fetching
@@ -248,7 +248,7 @@
   [videos action]
   {:pre [(seq? videos) (keyword? action)]}
   (doseq [video videos]
-    (exec! (media/cmd-from-action action (:title video)) (:url video) {:exit? true :background? true})))
+    (exec! (media/cmd-from-action action (:title video)) (:url video) {:background? true})))
 
 (defn- rofi-videos [response]
   {:pre [(vector? response) (every? map? response)]}
