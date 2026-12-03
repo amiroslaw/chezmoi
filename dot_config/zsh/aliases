@@ -41,7 +41,7 @@ alias grat='gamification t -d yesterday'
 #}}}
 
 # {{{ config files
-alias batalias='bat ~/.config/aliases'
+alias batalias='bat ~/.config/zsh/aliases'
 alias cflauncher='nvim $CHEZMOI_DIR/dot_bin/launcher.clj'
 alias cfaliases='nvim $CHEZMOI_DIR/dot_config/zsh/aliases'
 alias cftask='nvim $CHEZMOI_DIR/dot_config/task/taskrc'

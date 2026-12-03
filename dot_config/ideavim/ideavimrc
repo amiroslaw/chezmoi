@@ -108,6 +108,9 @@ set multiple-cursors
 Plug 'machakann/vim-highlightedyank'
 let g:highlightedyank_highlight_duration = 1000
 
+Plug 'tpope/vim-fugitive'
+set fugitive
+
 " copy something and griw or grr (works with visual mode)
 set ReplaceWithRegister
 " text object for argumentst; daa - delete, caa - edit
