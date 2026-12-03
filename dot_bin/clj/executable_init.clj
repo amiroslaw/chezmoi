@@ -1,7 +1,6 @@
 #!/usr/bin/env bb
 ;; TODO
 ; counter in rofi-menu!
-; function guards
 ; in rofi-menu keybindings descriptions does't show in msg
 
 (require '[babashka.process :as ps :refer [$ shell process sh]]
@@ -10,7 +9,8 @@
          '[taoensso.timbre :as timbre]
          '[taoensso.timbre.appenders.core :as appenders]
          '[clojure.core.match :refer [match]]
-         )
+         '[clojure.java.io :as io]
+         '[cheshire.core :as json])
 ;; TODO print error if provided wrong arguments for matching and format
 (def ^:private default-options {:prompt "Select", :width "500px", :height 23, :format "s", :matching "normal", :multi "", :msg "", :keys "", :auto-select "", :no-custom "", :only-match ""})
 (def ^:private matching-algorithm #{"normal" "regex" "glob" "fuzzy" "prefix"})
@@ -24,8 +24,11 @@
     Parameters:
     - msg: The message to be logged.
     - level: The log level, which can be :info, :error, or :warn. Defaults to :info if not provided."
-  ([msg] (log! msg :info))
+  ([msg]
+   {:pre [(some? msg)]}
+   (log! msg :info))
   ([msg level]
+   {:pre [(some? msg) (contains? #{:info :error :warn} level)]}
    (case level
      :info (timbre/info msg)
      :error (timbre/error msg)
@@ -33,12 +36,14 @@
      (timbre/info msg))))
 
 (defn- create-keys-bindings [opts]
+  {:pre [(sequential? opts)] :post [(sequential? %)]}
   (map-indexed (fn [index [keybinding title]]
                  [(format " -kb-custom-%d '%s' " (inc index) keybinding)
                   (format "<span color='%s'>'%s'</span>:%s " default-color keybinding title)])
                opts))
 
 (defn- add-keys [defaults keys-opt]
+  {:pre [(map? defaults) (sequential? keys-opt)] :post [(map? %)]}
   (let [keys (create-keys-bindings keys-opt)
         keybindings (map first keys)
         titles (map second keys)]
@@ -46,29 +51,34 @@
                     :msg (str (:msg defaults) (str/join " " titles)))))
 
 (defn- verify-matching-arg [options]
+  {:pre [(map? options)] :post [(map? %)]}
   (let [m (:matching options)]
       (if (contains? matching-algorithm m)
         (assoc options :matching m)
         (do (println m "-> Invalid option for flag -matching, use " (str/join ", " matching-algorithm)) (assoc options :matching (:matching default-options))))))
 ;; with eg. :auto-select false it will match
 (defn- combine-options [opts]
+  {:pre [(map? opts)] :post [(map? %)]}
   (cond-> (merge default-options opts)
-          (contains? opts :multi) (assoc :multi " -multi-select")
-          (contains? opts :auto-select) (assoc :auto-select " -auto-select")
-          (contains? opts :no-custom) (assoc :no-custom " -no-custom")
-          (contains? opts :only-match) (assoc :only-match " -only-match")
-          (contains? opts :filter) (assoc :filter (format " -filter '%s'" (:filter opts)))
+          (:multi opts) (assoc :multi " -multi-select")
+          (:auto-select opts) (assoc :auto-select " -auto-select")
+          (:no-custom opts) (assoc :no-custom " -no-custom")
+          (:only-match opts) (assoc :only-match " -only-match")
+          (seq (:filter opts)) (assoc :filter (format " -filter '%s'" (:filter opts)))
           (contains? opts :matching) verify-matching-arg
-          (contains? opts :msg) (assoc :msg (str (:msg opts) " ")) ;; or change to %n new line
-          (contains? opts :keys) (add-keys (:keys opts))))
+          (seq (:msg opts)) (assoc :msg (str (:msg opts) " ")) ;; or change to %n new line
+          (seq (:keys opts)) (add-keys (:keys opts))))
 
 (defn notify-error!
   "Notifies the user of an error message and logs it. Optionally exits the program.
   Parameters:
   - msg: The error message to be displayed and logged.
   - exit: A boolean indicating whether to exit the program after notifying and logging the error. Defaults to false."
-  ([msg] (notify-error! msg false))
+  ([msg]
+   {:pre [(some? msg)]}
+   (notify-error! msg false))
   ([msg exit?]
+   {:pre [(some? msg) (boolean? exit?)]}
    (sh "notify-send -u critical" "Error:" msg)
    (log! msg :error)
    (when exit? (System/exit 1))))
@@ -76,6 +86,7 @@
 (defn- lines->vec
   "Splits a string into a vector of lines. Blank strings return an empty vector."
   [string]
+  {:pre [(or (nil? string) (string? string))] :post [(vector? %)]}
   (if (str/blank? string)
     []
     (vec (str/split-lines string))))
@@ -106,6 +117,7 @@
 
   ; (exec! "wl-copy" {:in "test" :exit? false})
   [& args]
+  {:pre [(seq args)]}
   (let [opts?      (map? (first args))
         opts-last? (and (not opts?) (map? (last args)))
         opts       (cond opts? (first args) opts-last? (last args) :else {})
@@ -126,7 +138,6 @@
                         in  (assoc :in in)
                         dir (assoc :dir dir)
                         env (assoc :extra-env env))]
-        (print proc-opts)
         (if background?
           (process tokens proc-opts)
           (let [{p-out :out p-err :err p-exit :exit :as res} @(process tokens proc-opts)]
@@ -157,10 +168,13 @@
           nil)))))
 
 (defn- replace [text pattern color]
+  {:pre [(string? text) (some? pattern) (string? color)] :post [(string? %)]}
   (str/replace text (re-pattern (str pattern)) (format "<span color='%s'>%s</span>" color pattern)))
 
 (defn- apply-style [text styles]
-  (let [txt (atom text)]
+  {:pre [(or (nil? text) (string? text)) (or (nil? styles) (sequential? styles))]
+   :post [(string? %)]}
+  (let [txt (atom (or text ""))]
     (doseq [style styles]
       (if (map? style)
         (doseq [[k v] style] (swap! txt replace k v))
@@ -176,17 +190,26 @@
     - msg: The message to display in the notification.
     - body: Optional. The body text of the notification.
     - style: Optional. The style to apply to the notification body. Vector with text patterns or map with {pattern: colour}."
-  ([msg] (notify! msg nil nil))
-  ([msg body] (notify! msg body nil))
-  ([msg body style] (sh "notify-send" msg (apply-style body style))))
+  ([msg]
+   {:pre [(string? msg)]}
+   (notify! msg nil nil))
+  ([msg body]
+   {:pre [(string? msg) (or (nil? body) (string? body))]}
+   (notify! msg body nil))
+  ([msg body style]
+   {:pre [(string? msg) (or (nil? body) (string? body)) (or (nil? style) (sequential? style))]}
+   (sh "notify-send" msg (apply-style body style))))
 
 (defn dialog!
   "Displays a dialog using 'rofi' with the given message and optional style.
   Parameters:
     msg   - The message to display in the dialog.
     style - Optional. The style to apply to the message. Vector with text patterns or map with {pattern: colour}."
-  ([msg] (dialog! msg nil))
+  ([msg]
+   {:pre [(string? msg)]}
+   (dialog! msg nil))
   ([msg style]
+   {:pre [(string? msg) (or (nil? style) (sequential? style))]}
    (sh "rofi -markup -e" (apply-style msg style))))
 
 (defn rofi-input!
@@ -202,7 +225,8 @@
   (rofi-input!)
   (rofi-input! {:prompt \"Enter your name\" :msg \"<b>Note:</b> This is a required field.\"})"
   ([] (rofi-input! {}))
-  ([options] {:pre [(map? options)]}
+  ([options]
+   {:pre [(map? options)] :post [(string? %)]}
    (as-> (combine-options options) opt                      ;; as is not needed
          (format "rofi -monitor -4 -theme-str 'window {width: %s;}' -l 0 -dmenu -p '%s' %s" (:width opt) (:prompt opt) (:msg opt))
          (sh opt)
@@ -210,6 +234,7 @@
          (str/replace opt #"\n" ""))))
 
 (defn- rofi-dynamic-width [prompt]
+  {:pre [(string? prompt)] :post [(string? %)]}
   (rofi-input! {:prompt prompt, :width (str (+ 11 (count prompt)) "ch")}))
 
 (defn rofi-number-input!
@@ -228,8 +253,12 @@
   (rofi-number-input! \"Enter your age\")
   ```"
   ([] (rofi-number-input! "Enter number"))
-  ([prompt] (rofi-number-input! prompt (rofi-dynamic-width prompt)))
+  ([prompt]
+   {:pre [(string? prompt)]}
+   (rofi-number-input! prompt (rofi-dynamic-width prompt)))
   ([prompt out]
+   {:pre [(string? prompt) (or (nil? out) (string? out))]
+    :post [(or (nil? %) (number? %))]}
    (let [out-parsed (parse-long out)]
      (cond
        (empty? out) nil                                     ; exit rofi
@@ -245,6 +274,8 @@
        (map #(nth inputs %))))
 
 (defn- rofi-menu-return [selected exit]
+  {:pre [(or (nil? selected) (string? selected)) (or (nil? exit) (number? exit))]
+   :post [(map? %)]}
   (cond
     (= 0 exit) {:out (lines->vec selected), :exit true}
     (= 1 exit) {:out [], :exit nil}                         ; escape rofi
@@ -253,8 +284,9 @@
               {:out [], :err "Rofi error", :exit false})))
 
 (defn- rofi-command [opt height msg]
+  {:pre [(map? opt) (number? height) (string? msg)] :post [(string? %)]}
   (format "rofi -case-smart -monitor -4 -format %s -l %s -matching %s -dmenu -p '%s' -theme-str 'window {width: %s;}' %s %s %s %s %s %s %s"
-          (:format opt) height (:matching opt) (:prompt opt) (:width opt) (:multi opt) (:auto-select opt) (:no-custom opt) (:only-match opt) (:filter opt) (:keys opt) msg))
+          (:format opt) height (:matching opt) (:prompt opt) (:width opt) (:multi opt) (:auto-select opt) (:no-custom opt) (:only-match opt) (:filter opt) (:keys opt) (or msg "")))
 
 (defn rofi-menu!
   "Displays a menu using the `rofi` command-line tool with the given `entries` and optional `options`.
@@ -288,14 +320,19 @@
   (def user-options {:prompt \"Prompt name \", :format \\i :width \"500px\", :multi true, :msg \"message body with <b>html</b>\", :keys keys})
   (rofi-menu! [\"a\" \"b\" \"c\"] user-options)
   ```"
-  ([entries] (rofi-menu! entries {}))
+  ([entries]
+   {:pre [(or (string? entries) (sequential? entries))]}
+   (rofi-menu! entries {}))
   ;; TODO 
   ;; maybe returning :out-str → converted list to string, it would be good for non multiple menu selection 
   ; add prompt param
   ; ([entries prompt] (rofi-menu! entries {:prompt (format "%s: (%d)" prompt (count entries))}))
   ; ([entries prompt options] {:pre [(map? options)
-  ([entries options] {:pre [(map? options)
-                            (if (contains? options :keys) (vector? (:keys options)) true)]}
+  ([entries options]
+   {:pre [(or (string? entries) (sequential? entries))
+          (map? options)
+          (if (contains? options :keys) (vector? (:keys options)) true)]
+    :post [(map? %)]}
    (let [opt (combine-options options)
          height (min (count entries) (:height opt))
          entries (if (string? entries) entries (str/join "\n" entries)) ; todo ? (vec entries)
@@ -309,6 +346,7 @@
   "Creates a directory at the specified path. If the path is invalid, an error notification is triggered.
   A path can have nested directories as mkdir -p."
   [path]
+  {:pre [(some? path)] :post [(or (nil? %) (string? %))]}
   (try
     (str (fs/create-dirs path))
     (catch Exception e
@@ -335,8 +373,10 @@
 
     Uses environment variables to determine terminal commands."
   ([txt]
+   {:pre [(string? txt)]}
    (scratchpad! txt {:terminal :light, :dir default-scratchpad-dir :suffix default-scratchpad-suffix}))
   ([txt opts]
+   {:pre [(string? txt) (map? opts)]}
    (let [term-cmd (if (= (:terminal opts) :wez)
                     (str (System/getenv "TERMINAL") (System/getenv "TERM_RUN"))
                     (str (System/getenv "TERM_LT") (System/getenv "TERM_LT_RUN")))
@@ -352,7 +392,6 @@
          suffix (if-let [suffix (:suffix opts)]
                   suffix
                   default-scratchpad-suffix)]
-     (println term-cmd)
      (if (fs/regular-file? txt)
        (sh (format term-cmd name (str "nvim " txt)))
        (do (create-dir! dir)
@@ -365,10 +404,12 @@
   "Opens the given input in a GUI editor. It needs 'GUI_EDITOR' environment variable.
   If the input is a regular file, it opens it directly."
   ([input]
+   {:pre [(string? input)]}
    (if-let [editor-name (System/getenv "GUI_EDITOR")]
      (editor! input editor-name)
      (notify-error! "No GUI editor found")))
   ([input editor-name]
+   {:pre [(string? input) (string? editor-name)]}
    (if (fs/regular-file? input)
      (sh editor-name input)
      (let [file (.toString (fs/create-temp-file {:dir    (create-dir! default-scratchpad-dir)
@@ -380,17 +421,21 @@
   "Loads properties from a file at the given path if it is a regular file. It needs to be a java properties file.
   Returns a map with the property names and values. List has to be split by ','"
   ([path]
+   {:pre [(some? path)]}
    (if (fs/regular-file? path)
-     (doto (new java.util.Properties)
-       (.load (new java.io.FileInputStream path))
-       (.stringPropertyNames))                              ;; TODO maybe convert keys to keywords
+     (with-open [is (io/input-stream (fs/file path))]
+       (doto (new java.util.Properties)
+         (.load is)
+         (.stringPropertyNames)))                           ;; TODO maybe convert keys to keywords
      (notify-error! (str "No config file " path))))
   ([path key]
+   {:pre [(some? path) (some? key)]}
    (get (get-properties! path) key)))
 
 (defn format-cmds!
   "Format cmds for subcommands from babashka.cli. It is useful for generating a help option."
   [table]
+  {:pre [(sequential? table)] :post [(string? %)]}
   (format "Commands:%n%s%n"
           (transduce (comp (filter (comp seq :cmds))
                            (map (fn format-row
@@ -408,10 +453,12 @@
 (def UTF-8 (java.nio.charset.StandardCharsets/UTF_8))
 (def url-pattern "https?://[^/]+") ; should't it be [^\\s]
 (defn url? [url-str]
-  (try (io/as-url url-str)
-       true
-       (catch Exception _
-         false)))
+  {:post [(boolean? %)]}
+  (and (string? url-str)
+       (try (io/as-url url-str)
+            true
+            (catch Exception _
+              false))))
 
 (defn url-params
   "Parses URL parameters.
@@ -423,7 +470,8 @@
     :post [(or (nil? %) (string? %))]}
    (get (url-params url) param))
   ([url]
-   {:pre  [(url? url)]}
+   {:pre  [(url? url)]
+    :post [(or (nil? %) (map? %))]}
    (if-let [params (second (str/split url #"\?"))]
      (-> params
          (java.net.URLDecoder/decode UTF-8)
@@ -431,14 +479,16 @@
          (->> (into {} (map #(str/split % #"="))))))))
 
 (defn http-error-handler!
-  ([response] (http-error-handler! response nil))
-  ([response json-error-path]
+  ([response]
    {:pre [(map? response)]}
+   (http-error-handler! response nil))
+  ([response json-error-path]
+   {:pre [(map? response) (or (nil? json-error-path) (sequential? json-error-path))]}
    (let [status (:status response)
          body (json/parse-string (:body response) true)]
      (if (= status 200)
        body
-       (notify-error! (format "HTTP error: %s\n%s" status (get-in body json-error-path body)) false) ;; TODO change to true
+       (notify-error! (format "HTTP error: %s\n%s" status (get-in body json-error-path body)) true)
        ))))
 
 (defn- trim-col
@@ -448,9 +498,11 @@
  - length: The desired length of the output string (default is 20)
  Returns:
  - A string of the specified length"
-  ([column] {:post [(string? %)]}
+  ([column]
+   {:pre [(string? column)] :post [(string? %)]}
    (trim-col column 20))
-  ([column length] {:post [(string? %)]}
+  ([column length]
+   {:pre [(string? column) (number? length)] :post [(string? %)]}
    (let [current-length (count column)]
      (if (>= current-length length)
        (str (subs column 0 length))
@@ -487,7 +539,8 @@
 
 (defn- format-subcmd
   "Builds list of commands and arguments for Zsh completion."
-  [{:keys [cmd desc opts]}]
+  [{:keys [cmd desc opts] :as subcmd}]
+  {:pre [(map? subcmd)] :post [(map? %)]}
   (let [command (format "'%s:%s'" (or cmd " ") desc)
         opt (str/join " " (map format-opt opts))
         arg (format "%s) _arguments %s ;;" (or cmd "*") opt)]
