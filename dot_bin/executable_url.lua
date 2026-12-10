@@ -105,22 +105,23 @@ local function createEpub(link)
 	-- pandoc has error when converting to pdf, html need to have <html> <body> tags and has problem with encoding
 	-- metadata title is required by the kindle server. excerpt can be add
 	os.execute('mkdir -p ' .. KINDLE_TMP_DIR)
+	local epubPath = KINDLE_TMP_DIR .. fileName .. '.epub'
 	-- metadata can have a nil
-	local cmd = string.format('%s  | pandoc --from html --to epub --output "%s%s".epub --toc --metadata title="%s" --metadata date="%s" --metadata subtitle="%s" --metadata author="%s" ',
-		readerCmd, KINDLE_TMP_DIR, fileName, title, os.date('%Y-%m-%d'), link, metadata["byline"] or '')
+	local cmd = string.format('%s  | pandoc --from html --to epub --output "%s" --toc --metadata title="%s" --metadata date="%s" --metadata subtitle="%s" --metadata author="%s" ',
+		readerCmd, epubPath, title, os.date('%Y-%m-%d'), link, metadata["byline"] or '')
 	print(cmd)
 	local ok = os.execute(cmd)
  --metadata cover-image="%s" , metadata["image"]
 
 	assert(ok, "Can't create ebook: " .. title)
-	return title
+	return title, epubPath
 end
 
 local function sendKindle()
 	local link = args[1]
 	local kindleEmail = io.input(os.getenv('PRIVATE') .. '/kindle_email'):read('*l'):gsub('%s', '')
-	local title = createEpub(link)
-	_, ok, err = run('echo "' .. title .. '\nKindle article from reader" | mailx -v -s "Convert" -a"' .. KINDLE_TMP_DIR .. title .. '.epub" ' .. kindleEmail, "Can't send book: " .. title)
+	local title, epubPath = createEpub(link)
+	local _, ok, err = run('echo "' .. title .. '\nKindle article from reader" | mailx -v -s "Convert" -a"' .. epubPath .. '" ' .. kindleEmail, "Can't send book: " .. title)
 	assert(ok,err)
 end
 
