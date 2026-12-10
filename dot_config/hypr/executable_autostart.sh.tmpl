@@ -4,6 +4,7 @@ ${HOME}/.local/bin/kanata &
 nm-applet --indicator &
 # sleep 200 && systemctl --user start clipcat.service &
 # sleep 200 && systemctl --user start voxtype.service &
+sleep 300 && wlsunset -l 52.2 -L 21.0 -t 4000 -T 6500
 
 {{ if eq .chezmoi.hostname "pc" }}
 sleep 300 && megasync && notify-send "Megasync" &

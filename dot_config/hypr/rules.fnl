@@ -46,6 +46,10 @@
                   :match { :initial_class "^(top)$" }
                   :workspace 9 })
 
+; (hl.window_rule { :name "swayimg"
+;                   :match { :class "swayimg*" }
+;                   :fullscreen true})
+
 (hl.window_rule { :name "workspace-audio"
                   :match { :initial_class "^(audio)$" }
                   :workspace "5 silent" })

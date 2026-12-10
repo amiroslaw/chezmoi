@@ -298,7 +298,7 @@
 ;; ----------------------------------
 
 (swayimg.set_mode :viewer)
-(swayimg.enable_overlay true)
+(swayimg.enable_overlay false) ;; tiling
 (swayimg.enable_decoration false)
 (swayimg.set_title "swayimg")
 (swayimg.enable_antialiasing true)
