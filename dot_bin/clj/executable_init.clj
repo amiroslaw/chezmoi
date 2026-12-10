@@ -280,11 +280,11 @@
     (= 0 exit) {:out (lines->vec selected), :exit true}
     (= 1 exit) {:out [], :exit nil}                         ; escape rofi
     (and (>= exit 10) (< exit 30)) {:out (lines->vec selected), :key (- exit 10), :exit true} ; keybinding
-    :else (do (notify-error! "Rofi error")                  ; error
+    :else (do (notify-error! "Rofi error")
               {:out [], :err "Rofi error", :exit false})))
 
 (defn- rofi-command [opt height msg]
-  {:pre [(map? opt) (number? height) (string? msg)] :post [(string? %)]}
+  {:pre [(map? opt) (number? height) (or (nil? msg) (string? msg))] :post [(string? %)]}
   (format "rofi -case-smart -monitor -4 -format %s -l %s -matching %s -dmenu -p '%s' -theme-str 'window {width: %s;}' %s %s %s %s %s %s %s"
           (:format opt) height (:matching opt) (:prompt opt) (:width opt) (:multi opt) (:auto-select opt) (:no-custom opt) (:only-match opt) (:filter opt) (:keys opt) (or msg "")))
 
