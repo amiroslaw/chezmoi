@@ -405,7 +405,7 @@ nmap('<A-s>', ':setlocal spell spelllang=en_us<CR>', 'Set English spellcheck')
 imap('<A-s>', '<cmd>setlocal spell spelllang=en_us<CR>', 'Set English spellcheck')
 nlocLeader('t', ':.!trans -shell pl:en -show-original n  -show-prompt-message n -show-languages n -no-ansi ', 'Translate PL to EN')
 nlocLeader('T', ':.!trans -shell en:pl -show-original n  -show-prompt-message n -show-languages n -no-ansi ', 'Translate EN to PL')
-nmap('<C-e>', 'z=', 'Spelling suggestions')
+-- nmap('<C-e>', 'z=', 'Spelling suggestions')
 -- imap('<C-e>', '<C-o>z=') -- wrong? and occupied
 nmap('<S-e>', '[s', 'Previous spelling error')
 nmap('<a-e>', '[s1z=`]', 'Auto correct last spelling error') -- auto correction for the last occurrence
@@ -459,18 +459,6 @@ nmap('<F11>', ':Lazy<CR>', 'Open Lazy')
 
 nmap('t;', ':AerialToggle<CR>', 'AerialToggle')
 
-
--- nmap('<leader>f', '<cmd> lua vim.lsp.buf.format() <cr>')
--- vmap('<leader>f', '<cmd> lua vim.lsp.buf.format() <cr>')
-
-nleader("f", function()
-    require("conform").format({ lsp_format = "fallback", })
-end, "Format current file")
-
-vmap("<leader>f", function()
-    require("conform").format({ lsp_format = "fallback", })
-end, "Format selection")
-
 -- require("conform").formatters.stylua = {
 -- 	args = { '--config-path', vim.fn.expand '~/.config/stylua/stylua.toml' },
 -- }
@@ -480,8 +468,8 @@ end, "Format selection")
 
 --""""""""""""""""""
 -- https://github.com/sbdchd/neoformat
-vmap('<a-f>', ':Neoformat! java astyle <CR>', 'Format Java with astyle')
-nmap('<a-f>', ':Neoformat! java astyle <CR>', 'Format Java with astyle')
+nleader("f",':Neoformat! java astyle <CR>', 'Format Java with astyle')
+vmap("<leader>f", ':Neoformat! java astyle <CR>', 'Format Java with astyle')
 
 --""""""""""""""""""
 -- https://github.com/is0n/fm-nvim
@@ -723,7 +711,6 @@ local bookmarks = {
     ['wiki-en'] = 'https://en.wikipedia.org/wiki/%s',
     ['arch-wiki'] = 'https://wiki.archlinux.org/?search=%s',
     ['videos-brave'] = 'https://search.brave.com/videos?q=%s',
-    ['brave'] = 'https://search.brave.com/search?q=%s',
 	["gh"] = "https://github.com/search?q=%s",
 	["gh_repo"] = "https://github.com/search?q=%s&type=repositories",
     ['AI-perplexity'] = 'https://www.perplexity.ai/search?q=%s',
@@ -732,6 +719,8 @@ local bookmarks = {
     ['AI-iask'] = 'https://iask.ai/?mode=question&options[detail_level]=concise&q=%s',
     ['AI-iask-advanced'] = 'https://iask.ai/?mode=advanced&options[detail_level]=comprehensive&q=%s',
     ['AI-you'] = 'https://you.com/search?fromSearchBar=true&tbm=youchat&q=%s',
+    ['brave'] = 'https://search.brave.com/search?q=%s',
+    ['google'] = 'https://www.google.com/search?q=%s',
 	-- ["github"] = { -- in groups doesn't work selection 
  --      ["name"] = "Group: github",
  --      ["code_search"] = "https://github.com/search?q=%s&type=code",
@@ -741,15 +730,16 @@ local bookmarks = {
 }
 local browse = require('browse')
 browse.setup({
-  provider = "brave", -- duckduckgo, bing
+  provider = "google", -- duckduckgo, bing
   bookmarks = bookmarks
 })
 
-nmap('gs', ':execute "normal viw" | lua require"browse".input_search()<cr>', 'Search word')
-vmap('gs', '<cmd>lua require"browse".input_search()<cr>', 'Search selection')
+nmap('gb', ':execute "normal viw" | lua require"browse".input_search()<cr>', 'Search word')
+vmap('gb', '<cmd>lua require"browse".input_search()<cr>', 'Search selection')
 nmap('go', ':execute "normal viw" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for word')
 vmap('go', '<cmd>lua require"browse".open_bookmarks()<cr>', 'Open bookmark for selection')
 -- maybe chnage order to gbs; gbo; gwd
+-- TODO it doesn't add text to the input
 nmap('<Leader>ga', '<cmd>lua require"browse".browse()<cr>', 'Browse all') -- all options
 nmap('<Leader>gss', ':execute "normal vis" | lua require"browse".input_search()<cr>', 'Search sentence') -- sentence
 nmap('<Leader>gsb', ':execute "normal vib" | lua require"browse".input_search()<cr>', 'Search bracket') -- bracket
@@ -820,6 +810,7 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 			buffers = { mappings = { i = { ["<CR>"] = actions.select_tab_drop } } },-- go to tab if open
 				},
 		  extensions = { 
+    ["ui-select"] = { require("telescope.themes").get_dropdown { } },
 			aerial = {
 				show_columns = aerial_collumn()
 			},
@@ -827,6 +818,8 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 		  },
 		}
 
+	vim.keymap.set('n', '<C-e>', require('telescope.builtin').spell_suggest, { desc = 'Spelling suggestions' })
+	require("telescope").load_extension("ui-select")
 	nmap('<c-s>', '<cmd>Telescope live_grep<cr>', 'Live grep')
 	-- COOL
 	nmap("<a-c-s>", live_grep_args_shortcuts.grep_word_under_cursor, 'Telescope live grep - under cursor') -- there is also grep_word_under_cursor_current_buffer
@@ -1290,6 +1283,7 @@ vim.lsp.enable({
 	"clojure_lsp",
 	"lua_ls",
 	"templ",
+	-- "jdtls" in nvim-java
 -- 'java_language_server'
   -- "css_ls",
   -- "html_ls",
@@ -1351,50 +1345,63 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 			mode = mode or 'n'
 			vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
 		end
-		-- HELP
-		-- hover on fun - doc and params list
-		-- TODO convert to my map ??
+		-- HELP 
+		-- shows the parameter list of the function you're currently calling, cursor can be on a parameter. Doesn't worki in java
 		nmap('grs', vim.lsp.buf.signature_help, 'LSP: [S]ignature help', { buffer = event.buf})
+		-- shows documentation f
 		lsp_map('grh', vim.lsp.buf.hover, '[H]over')
 
 		-- Rename the variable under your cursor.
 		lsp_map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
 
 		-- JUMP
-		-- Jump to the definition of the word under your cursor.
-		--  This is where a variable was first declared, or where a function is defined, etc.
 		--  To jump back, press <C-t>.
-		lsp_map('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
-		-- Find references for the word under your cursor.
+		-- Lists every place the symbol is used across your project.
 		lsp_map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
-		-- Jump to the implementation of the word under your cursor.
-		--  Useful when your language has ways of declaring types without an actual implementation.
+		--Jumps to where the symbol is. Works with (fun/var/enum). Goes to interface if the definition is abstract.
+		lsp_map('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
+		-- useful, maby change to simpler keybinding 
+		-- Jump to the implementation, or list them if it is abstraction. Works with (fun/methods)
 		lsp_map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
-		-- WARN: This is not Goto Definition, this is Goto Declaration.
+		-- WARN: This is not Goto Definition, less useful. Use Goto definition in java, clojure, lua
 		--  For example, in C this would take you to the header.
 		lsp_map('grd', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
 		-- FIND
-		-- Fuzzy find all the symbols in your current document.
-		--  Symbols are things like variables, functions, types, etc.
-		lsp_map('gO', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
+		-- Fuzzy find all the symbols in your current document. (variables, functions, types, etc.)
+		lsp_map('gs', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
+		lsp_map('grs', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
 		-- Fuzzy find all the symbols in your current workspace.
-		--  Similar to document symbols, except searches over your entire project.
+		--  Similar to document symbols, except searches over your entire project. In java it lists annotations
 		lsp_map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
 
 		-- Diagnostic
-		lsp_map('gre', require('telescope.builtin').diagnostics, 'Show [E]rrors')
+		lsp_map('gre', function()
+		  require('telescope.builtin').diagnostics {
+			bufnr = 0,
+			layout_strategy = 'vertical',
+			layout_config = { preview_cutoff = 1, },       -- always show the preview
+		  } end, 'Show [E]rrors (buffer)')
+		lsp_map('grE', function()
+		  require('telescope.builtin').diagnostics {
+			layout_strategy = 'vertical',
+			layout_config = { preview_cutoff = 1, },       -- always show the preview
+		  } end, 'Show [E]rrors (all buffers)')
+		-- lsp_map('gre', vim.diagnostic.setloclist, 'Show [E]rrors') -- list
 		lsp_map(',j', function() vim.diagnostic.jump({count= 1,float = true}) end, 'Go to next error')
 		lsp_map(',k', function() vim.diagnostic.jump({count= -1,float = true}) end, 'Go to prev error')
-		lsp_map('grE', toggle_diagnostics, 'Toggle diagnostics')
+		lsp_map('grq', toggle_diagnostics, 'Toggle diagnostics')
+
+		map({'n', 'v'}, "grf", function()
+			require("conform").format({ lsp_format = "fallback", })
+		end, "Format current file/selection - LSP")
 
 		-- Execute a code action, usually your cursor needs to be on top of an error
 		-- or a suggestion from your LSP for this to activate.
 		lsp_map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
 
-		-- Jump to the type of the word under your cursor.
+		-- Jump to the type of the word under your cursor. if you are on foo in `String foo` it jumps to String definition
 		--  Useful when you're not sure what type a variable is and you want to see
-		--  the definition of its *type*, not where it was *defined*.
 		lsp_map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
 		nmap('grj',':AerialNext<CR>', 'next symbol')
 		nmap('grk',':AerialPrev<CR>', 'previous symbol')

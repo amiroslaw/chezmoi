@@ -81,6 +81,7 @@ return {
 	{ 'nvim-telescope/telescope.nvim',
 		cmd = 'Telescope',
 		dependencies = {
+			{ 'nvim-telescope/telescope-ui-select.nvim', lazy = true}, -- replaces nvim picker https://github.com/nvim-telescope/telescope-ui-select.nvim
 			{ 'nvim-lua/popup.nvim', lazy = true },
 			{ 'nvim-lua/plenary.nvim' },
 			{ 'amiroslaw/telescope-jumps.nvim' },
@@ -237,22 +238,24 @@ return {
 	},
 --}}}
 --{{{ Code
-  {
-    "Olical/conjure",
+  { "Olical/conjure",
     ft = { "clojure", "fennel", "lua"},
     lazy = true,
     dependencies = { "PaterJason/cmp-conjure" },
   },
-  {
-    "PaterJason/cmp-conjure",
+  { "PaterJason/cmp-conjure",
     lazy = true,
     config = function()
       local cmp = require("cmp")
       local config = cmp.get_config()
       table.insert(config.sources, { name = "conjure" })
       return cmp.setup(config)
-    end,
-  },
+    end, },
+	{ 'nvim-java/nvim-java',
+	  config = function()
+		require('java').setup()
+		vim.lsp.enable('jdtls')
+	  end, },
 	{ 'lewis6991/gitsigns.nvim', event = { 'BufReadPre', 'BufNewFile' } },
 	{ "NeogitOrg/neogit", lazy = true, cmd = "Neogit", },
 	{ "esmuellert/codediff.nvim", cmd = "CodeDiff", },
