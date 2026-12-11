@@ -452,6 +452,15 @@ nmap('<F11>', ':Lazy<CR>', 'Open Lazy')
 
 nmap('t;', ':AerialToggle<CR>', 'AerialToggle')
 
+
+--------------------------------------------------
+----                    utils                     ----
+--------------------------------------------------
+nleader("c", utils.chezmoi_re_add, "Chezmoi re-add current file" )
+nmap("gX", utils.vertopen_url, "Preview website in markdown")
+nmap("<A-y>", utils.copy_ref({}), "Copy file path" )
+vmap("<A-y>", utils.copy_ref({ visual = true }), "Copy file path with line range" )
+
 -- require("conform").formatters.stylua = {
 -- 	args = { '--config-path', vim.fn.expand '~/.config/stylua/stylua.toml' },
 -- }
@@ -505,6 +514,7 @@ require("which-key").setup {
   preset = "helix",
   plugins = { spelling = { enabled = true, sugesstions = 20, ignore_missing = true }, },
 }
+--}}}
 
 -- {{{ nvim-autopairs https://github.com/windwp/nvim-autopairs?tab=readme-ov-file#fastwrap
 require('nvim-autopairs').setup({
@@ -590,7 +600,6 @@ end, 'Toggle diffundo')
 nmap('<A-r>', ':Diffundo earlier<cr>', 'Diffundo earlier')
 nmap('<S-A-r>', ':Diffundo later<cr>', 'Diffundo later')
 --}}} 
-
 
 -- lazyList {{{
 nmap('glt', ":LazyList '.'<CR>", 'LazyList title') -- title
@@ -1262,8 +1271,6 @@ xmap('<LocalLeader>s', require('substitute').visual, 'Substitute', { noremap = t
 -- nmap('<A-r>', function() require('substitute.range').word({range = { motion = '%' }}) end, { noremap = true, desc ='Substitute - word in file'}) -- it doesn't work for whole file 
 --}}}
 
---}}}
-
 -- LSP Tree-sitter Diagnostics {{{
 
 require("mason").setup()
@@ -1541,161 +1548,6 @@ vim.api.nvim_create_autocmd({ "BufEnter" }, {
     end,
 })
 
-local function chezmoi_re_add(file_path)
-  -- Default to current buffer's file if no path is provided
-  local target = file_path
-  if not target or target == "" then
-    target = vim.api.nvim_buf_get_name(0)
-  end
-
-  if not target or target == "" then
-    vim.notify("chezmoi re-add: No file path provided or active buffer is empty", vim.log.levels.WARN)
-    return
-  end
-
-  -- Run chezmoi re-add asynchronously in the background
-  vim.system({ "chezmoi", "re-add", target }, { text = true }, function(result)
-    vim.schedule(function()
-      if result.code == 0 then
-        vim.notify("chezmoi re-add: successfully updated " .. vim.fn.fnamemodify(target, ":t"), vim.log.levels.INFO)
-      else
-        vim.notify("chezmoi re-add failed: " .. (result.stderr or ""), vim.log.levels.WARN)
-      end
-    end)
-  end)
-end
-vim.keymap.set("n", "<leader>c", function()
-  chezmoi_re_add()
-end, { desc = "Chezmoi re-add current file" })
 -- }}} 
-
--- local function vertopen_url()
---   vim.cmd('normal! "uyiW')
---   local url = vim.fn.getreg('u')
---   vim.cmd('vertical terminal reader ' .. url)
--- end
--- vim.keymap.set('n', 'gX', vertopen_url, { desc = 'Open URL under cursor with reader' })
-
-local function vertopen_url()
-  local line = vim.api.nvim_get_current_line()
-  local col = vim.api.nvim_win_get_cursor(0)[2] + 1 -- 1-indexed
-
-  local url = nil
-
-  -- AsciiDoc link syntax: https://example.com[link text]
-  for start_pos, match_url, end_pos in line:gmatch("()(%S+%[[^%]]*%])()") do
-    if col >= start_pos and col < end_pos then
-      url = match_url:match("^(.-)%[")
-      break
-    end
-  end
-
-  -- fallback: bare URL under cursor
-  if not url then
-    for start_pos, match_url, end_pos in line:gmatch("()(https?://[^%s%[%]]+)()") do
-      if col >= start_pos and col < end_pos then
-        url = match_url
-        break
-      end
-    end
-  end
-
-  if not url then
-    vim.notify("No URL found under cursor", vim.log.levels.WARN)
-    return
-  end
-
-  local tmpfile = vim.fn.tempname() .. ".md"
-  local cmd = string.format(
-    "reader -o %s > %s",
-    vim.fn.shellescape(url),
-    vim.fn.shellescape(tmpfile)
-  )
-
-  vim.notify("Fetching " .. url .. " ...", vim.log.levels.INFO)
-
-  vim.fn.jobstart(cmd, {
-    on_exit = function(_, exit_code)
-      if exit_code ~= 0 then
-        vim.notify("reader failed (exit code " .. exit_code .. ")", vim.log.levels.ERROR)
-        return
-      end
-      vim.schedule(function()
-        vim.cmd("tabnew " .. vim.fn.fnameescape(tmpfile))
-        vim.bo.filetype = "markdown"
-      end)
-    end,
-  })
-end
-
-vim.keymap.set("n", "gX", vertopen_url, { desc = "Open URL under cursor as markdown (reader)" })
-
--- Copy file path / selection reference for pasting into AI chats
-local function copy_ref(opts)
-	-- "%" is the current buffer's file name; ":." makes it relative to the cwd
-	local path = vim.fn.expand("%:.")
-	local ref = path
-
-	if opts.visual then
-		local start_line = vim.fn.line("v")
-		local end_line = vim.fn.line(".")
-		if start_line > end_line then
-			start_line, end_line = end_line, start_line
-		end
-		-- append the range, e.g. "lua/config/keymaps.lua:1:23"
-		-- ref = path .. ":" .. start_line .. ":" .. end_line
-		ref = "@" .. path .. ":" .. start_line .. "-" .. end_line
-	end
-
-	-- ask for an optional free-text note on the command line (Enter to skip)
-	local note = vim.fn.input("Prompt (optional): ")
-	if note ~= "" then
-		ref = ref .. " " .. note
-	end
-
-	vim.fn.setreg("+", ref)
-	vim.notify("Copied: " .. ref)
-end
-
-nmap("<A-y>", function() copy_ref({}) end, "Copy file path" )
-vmap("<A-y>", function() copy_ref({ visual = true }) end, "Copy file path with line range" )
-
--- local function vertopen_url()
---   local line = vim.api.nvim_get_current_line()
---   local col = vim.api.nvim_win_get_cursor(0)[2] + 1 -- 1-indexed
---
---   local url = nil
---
---   -- Look for AsciiDoc link syntax: https://example.com[link text]
---   for start_pos, match_url, end_pos in line:gmatch("()(%S+%[[^%]]*%])()") do
---     if col >= start_pos and col < end_pos then
---       -- strip the [text] part, keep only the URL
---       url = match_url:match("^(.-)%[")
---       break
---     end
---   end
---
---   -- fall back to a bare URL under the cursor if no AsciiDoc match found
---   if not url then
---     for start_pos, match_url, end_pos in line:gmatch("()(https?://[^%s%[%]]+)()") do
---       if col >= start_pos and col < end_pos then
---         url = match_url
---         break
---       end
---     end
---   end
---
---   if not url then
---     vim.notify("No URL found under cursor", vim.log.levels.WARN)
---     return
---   end
---
---   vim.cmd("tabnew")
---   vim.cmd("terminal reader " .. vim.fn.shellescape(url))
---   vim.cmd("startinsert")
--- end
--- vim.keymap.set("n", "gX", vertopen_url, { desc = "Open URL under cursor with reader (new tab)" })
-
-
 -- set complete+=kspell spellcheck complete
 -- vim: foldmethod=marker

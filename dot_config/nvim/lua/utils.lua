@@ -1,11 +1,66 @@
 
 local M = {}
 
+--------------------------------------------------
+----                 Chezmoi re-add current file  --
+--------------------------------------------------
+function M.chezmoi_re_add(file_path)
+  -- Default to current buffer's file if no path is provided
+  local target = file_path
+  if not target or target == "" then
+    target = vim.api.nvim_buf_get_name(0)
+  end
+
+  if not target or target == "" then
+    vim.notify("chezmoi re-add: No file path provided or active buffer is empty", vim.log.levels.WARN)
+    return
+  end
+
+  -- Run chezmoi re-add asynchronously in the background
+  vim.system({ "chezmoi", "re-add", target }, { text = true }, function(result)
+    vim.schedule(function()
+      if result.code == 0 then
+        vim.notify("chezmoi re-add: successfully updated " .. vim.fn.fnamemodify(target, ":t"), vim.log.levels.INFO)
+      else
+        vim.notify("chezmoi re-add failed: " .. (result.stderr or ""), vim.log.levels.WARN)
+      end
+    end)
+  end)
+end
+
+--------------------------------------------------
+-- Copy file path / selection reference for pasting into AI chats
+--------------------------------------------------
+function M.copy_ref(opts)
+return function()
+	local path = vim.fn.expand("%:.")
+	local ref = path
+
+	if opts.visual then
+		local start_line = vim.fn.line("v")
+		local end_line = vim.fn.line(".")
+		if start_line > end_line then
+			start_line, end_line = end_line, start_line
+		end
+		-- append the range, e.g. "lua/config/keymaps.lua:1:23"
+		-- ref = path .. ":" .. start_line .. ":" .. end_line
+		ref = "@" .. path .. ":" .. start_line .. "-" .. end_line
+	end
+
+	-- ask for an optional free-text note on the command line (Enter to skip)
+	local note = vim.fn.input("Prompt (optional): ")
+	if note ~= "" then
+		ref = ref .. " " .. note
+	end
+
+	vim.fn.setreg("+", ref)
+	vim.notify("Copied: " .. ref)
+end
+end
+
 ---------------------------------------------------------------------------
 -- symbol or paragraph jump
 ---------------------------------------------------------------------------
-
-
 -- Jump to the next/previous symbol (LSP document symbols, then Treesitter),
 -- falling back to the native paragraph motions `}` and `{`.
 
@@ -92,10 +147,6 @@ local function get_symbols(bufnr)
   return out
 end
 
----------------------------------------------------------------------------
--- Jumping
----------------------------------------------------------------------------
-
 local function paragraph(direction, count)
   vim.cmd('normal! ' .. count .. (direction == 'next' and '}' or '{'))
 end
@@ -147,11 +198,99 @@ return function()
 end
 end
 
----------------------------------------------------------------------------
--- Convenience wrappers (use these directly in keymaps)
----------------------------------------------------------------------------
+--------------------------------------------------
+--  Open URL under cursor as markdown (reader)  --
+--------------------------------------------------
+function M.vertopen_url()
+return function()
+  local line = vim.api.nvim_get_current_line()
+  local col = vim.api.nvim_win_get_cursor(0)[2] + 1 -- 1-indexed
 
--- function M.next() M.symbol_jump 'next' end
--- function M.prev() M.symbol_jump 'prev' end
+  local url = nil
+
+  -- AsciiDoc link syntax: https://example.com[link text]
+  for start_pos, match_url, end_pos in line:gmatch("()(%S+%[[^%]]*%])()") do
+    if col >= start_pos and col < end_pos then
+      url = match_url:match("^(.-)%[")
+      break
+    end
+  end
+
+  -- fallback: bare URL under cursor
+  if not url then
+    for start_pos, match_url, end_pos in line:gmatch("()(https?://[^%s%[%]]+)()") do
+      if col >= start_pos and col < end_pos then
+        url = match_url
+        break
+      end
+    end
+  end
+
+  if not url then
+    vim.notify("No URL found under cursor", vim.log.levels.WARN)
+    return
+  end
+
+  local tmpfile = vim.fn.tempname() .. ".md"
+  local cmd = string.format(
+    "reader -o %s > %s",
+    vim.fn.shellescape(url),
+    vim.fn.shellescape(tmpfile)
+  )
+
+  vim.notify("Fetching " .. url .. " ...", vim.log.levels.INFO)
+
+  vim.fn.jobstart(cmd, {
+    on_exit = function(_, exit_code)
+      if exit_code ~= 0 then
+        vim.notify("reader failed (exit code " .. exit_code .. ")", vim.log.levels.ERROR)
+        return
+      end
+      vim.schedule(function()
+        vim.cmd("tabnew " .. vim.fn.fnameescape(tmpfile))
+        vim.bo.filetype = "markdown"
+      end)
+    end,
+  })
+end
+end
+
+-- local function vertopen_url()
+--   local line = vim.api.nvim_get_current_line()
+--   local col = vim.api.nvim_win_get_cursor(0)[2] + 1 -- 1-indexed
+--
+--   local url = nil
+--
+--   -- Look for AsciiDoc link syntax: https://example.com[link text]
+--   for start_pos, match_url, end_pos in line:gmatch("()(%S+%[[^%]]*%])()") do
+--     if col >= start_pos and col < end_pos then
+--       -- strip the [text] part, keep only the URL
+--       url = match_url:match("^(.-)%[")
+--       break
+--     end
+--   end
+--
+--   -- fall back to a bare URL under the cursor if no AsciiDoc match found
+--   if not url then
+--     for start_pos, match_url, end_pos in line:gmatch("()(https?://[^%s%[%]]+)()") do
+--       if col >= start_pos and col < end_pos then
+--         url = match_url
+--         break
+--       end
+--     end
+--   end
+--
+--   if not url then
+--     vim.notify("No URL found under cursor", vim.log.levels.WARN)
+--     return
+--   end
+--
+--   vim.cmd("tabnew")
+--   vim.cmd("terminal reader " .. vim.fn.shellescape(url))
+--   vim.cmd("startinsert")
+-- end
+-- vim.keymap.set("n", "gX", vertopen_url, { desc = "Open URL under cursor with reader (new tab)" 
 
 return M
+
+

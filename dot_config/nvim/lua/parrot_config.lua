@@ -5,6 +5,7 @@
 -- All Parrot commands are available as :Prt<Name>, e.g. :PrtGrammar.
 -- The key mappings live in init.lua (the <LocalLeader>o... group).
 -- models without instruct consider disabling think option for ollama
+-- TODO it is in thinking mode
 local M = {}
 
 -- All prompt texts live in lua/parrot_prompts.lua.
