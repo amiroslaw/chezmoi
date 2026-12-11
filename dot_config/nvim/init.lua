@@ -399,7 +399,6 @@ imap('<A-s>', '<cmd>setlocal spell spelllang=en_us<CR>', 'Set English spellcheck
 nlocLeader('t', ':.!trans -shell pl:en -show-original n  -show-prompt-message n -show-languages n -no-ansi ', 'Translate PL to EN')
 nlocLeader('T', ':.!trans -shell en:pl -show-original n  -show-prompt-message n -show-languages n -no-ansi ', 'Translate EN to PL')
 -- nmap('<C-e>', 'z=', 'Spelling suggestions')
--- imap('<C-e>', '<C-o>z=') -- wrong? and occupied
 nmap('<S-e>', '[s', 'Previous spelling error')
 nmap('<a-e>', '[s1z=`]', 'Auto correct last spelling error') -- auto correction for the last occurrence
 vmap('<a-e>', '[s1z=`]', 'Auto correct last spelling error')
@@ -451,7 +450,6 @@ require("lazy").setup("plugins")
 nmap('<F11>', ':Lazy<CR>', 'Open Lazy')
 
 nmap('t;', ':AerialToggle<CR>', 'AerialToggle')
-
 
 --------------------------------------------------
 ----                    utils                     ----
@@ -667,29 +665,6 @@ vim.g.vim_markdown_folding = 0
 vim.g.vim_markdown_fold_options = 0
 -- vim.g.vim_markdown_folding_level = 6
 -- vim.g.vim_markdown_folding_style_pythonic = 1 -- }}} 
-
--- TAGBAR {{{
-nmap('<leader>t', ':TagbarToggle<CR>', 'Toggle tagbar')
-vim.g.tagbar_autoclose = 1
-vim.g.tagbar_autofocus = 1
-vim.g.tagbar_zoomwidth = 0
-vim.g.tagbar_sort = 0
-vim.wo.conceallevel = 3
-vim.g.tagbar_type_asciidoctor = {
-	ctagstype = 'asciidoc',
-	kinds =  {
-		'h:table of contents',
-		'a:anchors:1',
-		't:titles:1',
-		'n:includes:1',
-		'i:images:1',
-		'I:inline images:1'
-		}
-}
-vim.g.tagbar_type_markdown = {
-    ctagstype = 'markdown',
-    kinds = {'h:table of contents' }
- } -- }}} 
 
 -- RestNvim {{{
 -- https://github.com/NTBBloodbath/rest.nvim#usage
@@ -989,45 +964,6 @@ dict.setup {
 } 
 -- }}}
 
--- gitsigns {{{
-require('gitsigns').setup {
-	on_attach = function(bufnr)
-		local gs = package.loaded.gitsigns
-		-- Navigation in diff-mode there are [c ]c
-		nmap(',n', function()
-			if vim.wo.diff then
-				return ',n'
-			end
-			vim.schedule(function()
-				gs.next_hunk()
-			end)
-			return '<Ignore>'
-		end, 'GIT: Next hunk', { expr = true, buffer = bufnr })
- 
-		nmap(',p', function()
-			if vim.wo.diff then
-				return ',p'
-			end
-			vim.schedule(function()
-				gs.prev_hunk()
-			end)
-			return '<Ignore>'
-		end, 'GIT: prev hunk', { expr = true, buffer = bufnr })
-		-- can be convert to  vim.keymap.set
-		nmap(',r', ':Gitsigns reset_hunk<CR>', 'Reset hunk')
-		vmap(',r', ':Gitsigns reset_hunk<CR>', 'Reset hunk')
-		nmap(',v', '<cmd>Gitsigns preview_hunk_inline<CR>', 'Preview hunk')
-		-- nmap(',d', '<cmd>Gitsigns diffthis<CR>')
-		nmap(',D', '<cmd>lua require"gitsigns".diffthis("~")<CR>', 'Diff this against HEAD')
-		nmap(',t', '<cmd>Gitsigns toggle_deleted<CR>', 'Toggle deleted')
-		nmap(',l', '<cmd>Gitsigns setloclist<CR>', 'Set location list') -- quickfix setqflist
-
-		-- Text object
-		omap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk operator')
-		xmap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk visual')
-	end,
-} -- }}} 
-
 --{{{ codediff https://github.com/esmuellert/codediff.nvim
 -- All files changed since last commit (working tree overview)
 nmap(',d', ':CodeDiff<CR>', 'CodeDiff: working tree changes') -- and toggle other panes
@@ -1094,6 +1030,45 @@ require("codediff").setup({
     },
   },
 }) --}}} 
+
+-- gitsigns {{{
+require('gitsigns').setup {
+	on_attach = function(bufnr)
+		local gs = package.loaded.gitsigns
+		-- Navigation in diff-mode there are [c ]c
+		nmap(',n', function()
+			if vim.wo.diff then
+				return ',n'
+			end
+			vim.schedule(function()
+				gs.next_hunk()
+			end)
+			return '<Ignore>'
+		end, 'GIT: Next hunk', { expr = true, buffer = bufnr })
+ 
+		nmap(',p', function()
+			if vim.wo.diff then
+				return ',p'
+			end
+			vim.schedule(function()
+				gs.prev_hunk()
+			end)
+			return '<Ignore>'
+		end, 'GIT: prev hunk', { expr = true, buffer = bufnr })
+		-- can be convert to  vim.keymap.set
+		nmap(',r', ':Gitsigns reset_hunk<CR>', 'Reset hunk')
+		vmap(',r', ':Gitsigns reset_hunk<CR>', 'Reset hunk')
+		nmap(',v', '<cmd>Gitsigns preview_hunk_inline<CR>', 'Preview hunk')
+		-- nmap(',d', '<cmd>Gitsigns diffthis<CR>')
+		nmap(',D', '<cmd>lua require"gitsigns".diffthis("~")<CR>', 'Diff this against HEAD')
+		nmap(',t', '<cmd>Gitsigns toggle_deleted<CR>', 'Toggle deleted')
+		nmap(',l', '<cmd>Gitsigns setloclist<CR>', 'Set location list') -- quickfix setqflist
+
+		-- Text object
+		omap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk operator')
+		xmap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk visual')
+	end,
+} -- }}} 
 
 --{{{ neogit https://github.com/NeogitOrg/neogit
 local neogit = require('neogit')

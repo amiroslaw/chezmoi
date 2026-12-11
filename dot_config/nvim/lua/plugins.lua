@@ -183,7 +183,6 @@ return {
 	-- markdown
 	{ 'OXY2DEV/markview.nvim', lazy = false, ft = {'markdown'}, dependencies = {'hrsh7th/nvim-cmp'}},
 	{ 'godlygeek/tabular', cmd = { 'Tab' } }, -- do wyrównywania np w tabelach http://vimcasts.org/episodes/aligning-text-with-tabular-vim/ :Tab /| ft = { 'markdown', 'asciidoctor' }
-	{ 'majutsushi/tagbar', cmd = 'TagbarToggle' },
 	{ 'stevearc/aerial.nvim',
 	  opts = {},
 	  dependencies = { "nvim-tree/nvim-web-devicons" },
