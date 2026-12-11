@@ -10,6 +10,8 @@
 -- add shortcuts like in shell imap('<C-e>', 'normal A')
 -- vim.notify("Diffundo opened", vim.log.levels.INFO, { title = "Diffundo" })
 -- VARIABLES
+
+local utils = require 'utils'
 local HOME = os.getenv 'HOME'
 
 --{{{ lazy
@@ -349,17 +351,8 @@ imap('<C-a>', '<C-o>0', 'Start of line') -- or not blank _
 imap('<C-e>', '<C-o>$', 'End of line') -- or not blank g_
 
 -- jump paragraphs next line in insert mode
-nmap('<C-j>', 'gj', 'Move down visual line')
-nmap('<C-k>', 'gk', 'Move up visual line')
-imap('<C-j>', '<Esc>gj', 'Move down visual line')
-imap('<C-k>', '<Esc>gk', 'Move up visual line')
-nmap('<C-l>', '{', 'Previous paragraph')
-nmap('<C-h>', '}', 'Next paragraph')
-vmap('<C-l>', '{', 'Previous paragraph')
-vmap('<C-h>', '}', 'Next paragraph')
-imap('<C-l>', '<Esc>{', 'Previous paragraph') -- can't override
-imap('<C-h>', '<Esc>}', 'Next paragraph')
-
+map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
+map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
 
 -- Tabs, windows and terminal{{{
 
@@ -1403,8 +1396,6 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 		-- Jump to the type of the word under your cursor. if you are on foo in `String foo` it jumps to String definition
 		--  Useful when you're not sure what type a variable is and you want to see
 		lsp_map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
-		nmap('grj',':AerialNext<CR>', 'next symbol')
-		nmap('grk',':AerialPrev<CR>', 'previous symbol')
   end,
 })
 
