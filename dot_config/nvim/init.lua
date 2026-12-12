@@ -485,18 +485,21 @@ nleader('N', ':Ranger<CR>', 'Open Ranger')
 --""""""""""""""""""
 -- surround
 -- visual mode  + S"
-nleader('s', 'ysiW', 'Surround word with', { noremap = false }) -- surround a word
--- <leader>S witch-key
-require("nvim-surround").setup({
-    surrounds = {
-            ["l"] =  { -- surround text and append url in asciidoc
-				add = { {vim.fn.getreg("+") .. "["},{ "]"} }
-			},
-            ["L"] =  {
-				add = {"", "[" .. vim.fn.getreg("+") .. "]"}
-			}
-    },
-})
+local ok_surround, surround = pcall(require, "nvim-surround")
+if ok_surround then
+	nleader('s', 'ysiW', 'Surround word with', { noremap = false }) -- surround a word
+	-- <leader>S witch-key
+	surround.setup({
+		surrounds = {
+				["l"] =  { -- surround text and append url in asciidoc
+					add = { {vim.fn.getreg("+") .. "["},{ "]"} }
+				},
+				["L"] =  {
+					add = {"", "[" .. vim.fn.getreg("+") .. "]"}
+				}
+		},
+	})
+end
 
 --""""""""""""""""""
 -- jqx https://github.com/gennaro-tedesco/nvim-jqx
@@ -511,16 +514,22 @@ vim.g.startify_change_to_dir = 0
 vim.cmd 'silent! call repeat#set("\\<Plug>MyWonderfulMap", v:count)'
 
 -- https://github.com/folke/which-key.nvim
-require("which-key").setup {
-  preset = "helix",
-  plugins = { spelling = { enabled = true, sugesstions = 20, ignore_missing = true }, },
-}
+local ok_wk, wk = pcall(require, "which-key")
+if ok_wk then
+	wk.setup {
+	  preset = "helix",
+	  plugins = { spelling = { enabled = true, sugesstions = 20, ignore_missing = true }, },
+	}
+end
 --}}}
 
 -- {{{ nvim-autopairs https://github.com/windwp/nvim-autopairs?tab=readme-ov-file#fastwrap
-require('nvim-autopairs').setup({
-    fast_wrap = { map = '<M-t>', },
-})
+local ok_autopairs, autopairs = pcall(require, 'nvim-autopairs')
+if ok_autopairs then
+	autopairs.setup({
+		fast_wrap = { map = '<M-t>', },
+	})
+end
 --}}}
 -- taskmaker {{{
 vlocLeader('w', '<cmd>TaskmakerAddTasks <CR>', 'Add tasks from selection')
@@ -683,29 +692,31 @@ local bookmarks = {
  --      ["pulls_search"] = "https://github.com/search?q=%s&type=pullrequests",
   -- },
 }
-local browse = require('browse')
-browse.setup({
-  provider = "google", -- duckduckgo, bing
-  bookmarks = bookmarks
-})
+local ok_browse, browse = pcall(require, 'browse')
+if ok_browse then
+	browse.setup({
+	  provider = "google", -- duckduckgo, bing
+	  bookmarks = bookmarks
+	})
 
-nmap('gb', ':execute "normal viw" | lua require"browse".input_search()<cr>', 'Search word')
-vmap('gb', '<cmd>lua require"browse".input_search()<cr>', 'Search selection')
-nmap('go', ':execute "normal viw" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for word')
-vmap('go', '<cmd>lua require"browse".open_bookmarks()<cr>', 'Open bookmark for selection')
--- maybe chnage order to gbs; gbo; gwd
--- TODO it doesn't add text to the input
-nmap('<Leader>ga', '<cmd>lua require"browse".browse()<cr>', 'Browse all') -- all options
-nmap('<Leader>gss', ':execute "normal vis" | lua require"browse".input_search()<cr>', 'Search sentence') -- sentence
-nmap('<Leader>gsb', ':execute "normal vib" | lua require"browse".input_search()<cr>', 'Search bracket') -- bracket
-nmap('<Leader>gs"', [[:execute 'normal vi"' | lua require"browse".input_search()<cr>]], 'Search double quotes')
-nmap("<Leader>gs'", [[:execute "normal vi'" | lua require"browse".input_search()<cr>]], 'Search single quotes')
-nmap('<Leader>gos', ':execute "normal vis" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for sentence')
-nmap('<Leader>gob', ':execute "normal vib" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for bracket')
-nmap('<Leader>go"', [[:execute 'normal vi"' | lua require"browse".open_bookmarks()<cr>]], 'Open bookmark for double quotes')
-nmap("<Leader>go'", [[:execute "normal vi'" | lua require"browse".open_bookmarks()<cr>]], 'Open bookmark for single quotes')
-nmap('<Leader>gd', ':execute "normal viw" | lua require"browse.devdocs".search_with_filetype()<cr>', 'Search devdocs for word') -- search devdocs with context of filetype
-vmap('<Leader>gd', '<cmd>lua require"browse.devdocs".search_with_filetype()<cr>', 'Search devdocs for selection') -- selection doesn't work
+	nmap('gb', ':execute "normal viw" | lua require"browse".input_search()<cr>', 'Search word')
+	vmap('gb', '<cmd>lua require"browse".input_search()<cr>', 'Search selection')
+	nmap('go', ':execute "normal viw" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for word')
+	vmap('go', '<cmd>lua require"browse".open_bookmarks()<cr>', 'Open bookmark for selection')
+	-- maybe chnage order to gbs; gbo; gwd
+	-- TODO it doesn't add text to the input
+	nmap('<Leader>ga', '<cmd>lua require"browse".browse()<cr>', 'Browse all') -- all options
+	nmap('<Leader>gss', ':execute "normal vis" | lua require"browse".input_search()<cr>', 'Search sentence') -- sentence
+	nmap('<Leader>gsb', ':execute "normal vib" | lua require"browse".input_search()<cr>', 'Search bracket') -- bracket
+	nmap('<Leader>gs"', [[:execute 'normal vi"' | lua require"browse".input_search()<cr>]], 'Search double quotes')
+	nmap("<Leader>gs'", [[:execute "normal vi'" | lua require"browse".input_search()<cr>]], 'Search single quotes')
+	nmap('<Leader>gos', ':execute "normal vis" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for sentence')
+	nmap('<Leader>gob', ':execute "normal vib" | lua require"browse".open_bookmarks()<cr>', 'Open bookmark for bracket')
+	nmap('<Leader>go"', [[:execute 'normal vi"' | lua require"browse".open_bookmarks()<cr>]], 'Open bookmark for double quotes')
+	nmap("<Leader>go'", [[:execute "normal vi'" | lua require"browse".open_bookmarks()<cr>]], 'Open bookmark for single quotes')
+	nmap('<Leader>gd', ':execute "normal viw" | lua require"browse.devdocs".search_with_filetype()<cr>', 'Search devdocs for word') -- search devdocs with context of filetype
+	vmap('<Leader>gd', '<cmd>lua require"browse.devdocs".search_with_filetype()<cr>', 'Search devdocs for selection') -- selection doesn't work
+end
 -- }}} 
 
 -- Telescope {{{
@@ -714,8 +725,8 @@ vmap('<Leader>gd', '<cmd>lua require"browse.devdocs".search_with_filetype()<cr>'
 vim.o.maxmempattern = 3000 -- fix pattern uses more memory than 'maxmempattern', default is 2000
 
 
-local telescope = require 'telescope'
-if telescope then
+local ok_telescope, telescope = pcall(require, 'telescope')
+if ok_telescope then
 -- TODO: it doesn't recognise filetype
 local function aerial_collumn()
 	local ft = vim.bo.filetype
@@ -856,7 +867,8 @@ nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = f
 
 -- nvim-cmp {{{
 -- https://github.com/hrsh7th/nvim-cmp
-local cmp = require 'cmp'
+local ok_cmp, cmp = pcall(require, 'cmp')
+if ok_cmp then
 cmp.setup {
     snippet = {
       expand = function(args)
@@ -930,21 +942,26 @@ cmp.setup.filetype({ 'markdown', 'asciidoctor', 'text' }, {
 		{ name = 'dictionary' },
 	}
 })
-local dict = require("cmp_dictionary")
-local dirEn = HOME .. '/.config/rofi/scripts/expander/en-popular'
-local dirPl = HOME .. '/.config/rofi/scripts/expander/pl-popular'
+local ok_dict, dict = pcall(require, "cmp_dictionary")
+if ok_dict then
+	local dirEn = HOME .. '/.config/rofi/scripts/expander/en-popular'
+	local dirPl = HOME .. '/.config/rofi/scripts/expander/pl-popular'
 
-dict.setup {
-	paths = { dirEn, dirPl },
-	exact_length = 4, -- -1 only exact the same prefix; should be gratter than keyword_length
-	-- max_number_items = 9,
-	debug = false,
-} 
+	dict.setup {
+		paths = { dirEn, dirPl },
+		exact_length = 4, -- -1 only exact the same prefix; should be gratter than keyword_length
+		-- max_number_items = 9,
+		debug = false,
+	}
+end
+end
 -- }}}
 
 -- marks {{{
 -- https://github.com/chentoast/marks.nvim
-require('marks').setup {
+local ok_marks, marks = pcall(require, 'marks')
+if ok_marks then
+marks.setup {
 	mappings = {
 		preview = 'm;', -- m;a show mark in popup
 		set_bookmark0 = 'm0',
@@ -966,21 +983,27 @@ nmap('ml', ':MarksListBuf<cr>', 'List marks in buffer')
 nmap('mA', ':MarksListAll<cr>', 'List all marks')
 nmap('mx', '<Plug>(Marks-deletebuf)', 'Delete marks in buffer', { noremap = false })
 nmap('mL', ':BookmarksListAll<cr>', 'List all bookmarks') -- groupmarks
+end
 -- }}} 
 
 --{{{ remark.nvim https://github.com/smnatale/remark.nvim
-map({ "n", "x" }, "mr", "<cmd>RemarkComment<cr>")
-nmap("mf", "<cmd>RemarkComment!<cr>")
-nmap("md", "<cmd>RemarkDone<cr>")
-nmap("mv", "<cmd>RemarkView<cr>") -- it can replace edit and delete
-require("remark").setup({
-  open = "vsplit", -- where :RemarkView opens: "vsplit", "split", "tab", "current"
-  snippets = true, -- include the commented code
-  virtual_text = false, -- the first line of each remark at the end of its code
-})
+local ok_remark, remark = pcall(require, "remark")
+if ok_remark then
+	map({ "n", "x" }, "mr", "<cmd>RemarkComment<cr>")
+	nmap("mf", "<cmd>RemarkComment!<cr>")
+	nmap("md", "<cmd>RemarkDone<cr>")
+	nmap("mv", "<cmd>RemarkView<cr>") -- it can replace edit and delete
+	remark.setup({
+	  open = "vsplit", -- where :RemarkView opens: "vsplit", "split", "tab", "current"
+	  snippets = true, -- include the commented code
+	  virtual_text = false, -- the first line of each remark at the end of its code
+	})
+end
 --}}} 
 
 --{{{ codediff https://github.com/esmuellert/codediff.nvim
+local ok_codediff, codediff = pcall(require, "codediff")
+if ok_codediff then
 -- All files changed since last commit (working tree overview)
 nmap(',d', ':CodeDiff<CR>', 'CodeDiff: working tree changes') -- and toggle other panes
 -- Full commit log browser — browse any past commit in the repo, you can select lines
@@ -992,7 +1015,7 @@ nmap(',f', ':CodeDiff file HEAD<CR>', 'CodeDiff: current file vs HEAD')
 -- All files changed vs the main branch (full feature branch diff)
 nmap(',m', ':CodeDiff main', 'CodeDiff: diff against main')
 
-require("codediff").setup({
+codediff.setup({
   diff = {
     layout = "side-by-side", -- layout = "inline",
     compact = true, -- hides the same lines; gc to toggle
@@ -1045,10 +1068,13 @@ require("codediff").setup({
       prev_conflict       = "[x",
     },
   },
-}) --}}} 
+})
+end --}}} 
 
 -- gitsigns {{{
-require('gitsigns').setup {
+local ok_gitsigns, gitsigns = pcall(require, 'gitsigns')
+if ok_gitsigns then
+gitsigns.setup {
 	on_attach = function(bufnr)
 		local gs = package.loaded.gitsigns
 		-- Navigation in diff-mode there are [c ]c
@@ -1084,10 +1110,12 @@ require('gitsigns').setup {
 		omap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk operator')
 		xmap('oh', ':<C-U>Gitsigns select_hunk<CR>', 'Select hunk visual')
 	end,
-} -- }}} 
+}
+end -- }}} 
 
 --{{{ neogit https://github.com/NeogitOrg/neogit
-local neogit = require('neogit')
+local ok_neogit, neogit = pcall(require, 'neogit')
+if ok_neogit then
 nmap(",gg", neogit.open, "Open Neogit UI")
 nmap(",gl","<cmd>Neogit log<CR>", "Open Neogit log")
 nmap(",gp", "<cmd>Neogit pull<CR>", "Neogit pull")
@@ -1098,6 +1126,7 @@ nmap(",ca", function()
   neogit.actions.stage.stage_all()
   neogit.open({ "commit" })
 end, "Stage all and commit")
+end
 
 nmap(",cc", function()
   local msg = vim.fn.input("Commit message: ")
@@ -1164,17 +1193,20 @@ nlocLeader('cf', '<Plug>(grammarous-fixit)', 'Fix grammar error', { noremap = fa
 -- Quickly jump between next and previous NeoVim buffer, tab, file, spell, change list, jump list quickfix, diagnostic, etc. 
 -- good for diagnostic/spell errors
 -- next_repeat/prev_repeat lets you keep cycling through the same kind of navigation
-require("nap").setup({
-    next_prefix = "<a-.>",
-    prev_prefix = "<a-,>",
-    next_repeat = "<c-.>",
-    prev_repeat = "<c-,>",
-    operators = {   ["c"] = {
-        next = { rhs = '<Plug>(grammarous-move-to-next-error)', opts = {desc = "grammarous-move-to-next", noremap = false} },
-        prev = { rhs = '<Plug>(grammarous-move-to-previous-error)', opts = {desc = "grammarous-move-to-prev", noremap = false} },
-        mode = { "n" },
-    }, },
-})
+local ok_nap, nap = pcall(require, "nap")
+if ok_nap then
+	nap.setup({
+	    next_prefix = "<a-.>",
+	    prev_prefix = "<a-,>",
+	    next_repeat = "<c-.>",
+	    prev_repeat = "<c-,>",
+	    operators = {   ["c"] = {
+	        next = { rhs = '<Plug>(grammarous-move-to-next-error)', opts = {desc = "grammarous-move-to-next", noremap = false} },
+	        prev = { rhs = '<Plug>(grammarous-move-to-previous-error)', opts = {desc = "grammarous-move-to-prev", noremap = false} },
+	        mode = { "n" },
+	    }, },
+	})
+end
 -- }}} 
 
 -- ZenMode {{{
@@ -1183,9 +1215,10 @@ nmap('<F6>', ':ZenMode <CR>', 'Toggle Zen mode')
 -- }}} 
 
 -- LuaSnip {{{
+local ok_ls, ls = pcall(require, "luasnip")
+if ok_ls then
 nmap('<F16>', '<cmd>lua require("luasnip.loaders.from_lua").load({paths = "~/.config/nvim/luasnippets/"})<cr>', 'Reload LuaSnippets')
 nmap('<F17>', '<cmd>lua require("luasnip.loaders").edit_snippet_files()<CR>', 'Edit snippet files') -- S-F5
-local ls = require("luasnip")
 -- tab stopped work
 -- vim.keymap.set({"i", "s"}, "<TAB>", function() if ls.expand_or_jumpable() then ls.expand_or_jump() end end, {silent = true})
 -- vim.keymap.set({"i", "s"}, "<S-TAB>", function() ls.jump(-1) end, {silent = true})
@@ -1203,6 +1236,7 @@ map({"i", "s"}, "<C-h>", function()
 		ls.change_choice(1)
 	end
 end, 'luasnip next choice', {silent = true})
+end
 -- }}} 
 
 --{{{ parrot.nvim https://github.com/frankroeder/parrot.nvim
@@ -1250,13 +1284,17 @@ imap('<c-x>', '<Esc><cmd>PrtGrammar<CR>', 'grammar correction')
 --}}} 
 
 -- {{{  Substitute. nvim  https://github.com/gbprod/substitute.nvim
-require("substitute").setup({
-  on_substitute = require("yanky.integration").substitute(),
-})
-nlocLeader('s', require('substitute').operator, 'Substitute [text object]', { noremap = true })
-nlocLeader('ss', require('substitute').line, 'Substitute - line', { noremap = true })
-nlocLeader('S', require('substitute').eol, 'Substitute - eol', { noremap = true })
-xmap('<LocalLeader>s', require('substitute').visual, 'Substitute', { noremap = true })
+local ok_substitute, substitute = pcall(require, "substitute")
+if ok_substitute then
+	local ok_yanky, yanky_integration = pcall(require, "yanky.integration")
+	substitute.setup({
+	  on_substitute = ok_yanky and yanky_integration.substitute() or nil,
+	})
+	nlocLeader('s', substitute.operator, 'Substitute [text object]', { noremap = true })
+	nlocLeader('ss', substitute.line, 'Substitute - line', { noremap = true })
+	nlocLeader('S', substitute.eol, 'Substitute - eol', { noremap = true })
+	xmap('<LocalLeader>s', substitute.visual, 'Substitute', { noremap = true })
+end
 -- range, idk how does it work it alway apply to a paragraph
 -- nmap('<S-A-r>', require('substitute.range').word, 'Substitute - range under a word', { noremap = true }) taken by diffundo
 -- nmap('<A-r>', function() require('substitute.range').word({range = { motion = '%' }}) end, { noremap = true, desc ='Substitute - word in file'}) -- it doesn't work for whole file 
@@ -1264,7 +1302,10 @@ xmap('<LocalLeader>s', require('substitute').visual, 'Substitute', { noremap = t
 
 -- LSP Tree-sitter Diagnostics {{{
 
-require("mason").setup()
+local ok_mason, mason = pcall(require, "mason")
+if ok_mason then
+	mason.setup()
+end
 
 vim.lsp.enable({
 	'marksman',
@@ -1349,36 +1390,42 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 		-- JUMP
 		--  To jump back, press <C-t>.
 		-- Lists every place the symbol is used across your project.
-		lsp_map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
-		--Jumps to where the symbol is. Works with (fun/var/enum). Goes to interface if the definition is abstract.
-		lsp_map('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
-		-- useful, maby change to simpler keybinding 
-		-- Jump to the implementation, or list them if it is abstraction. Works with (fun/methods)
-		lsp_map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
+		local ok_tb, tb = pcall(require, 'telescope.builtin')
+		if ok_tb then
+			lsp_map('grr', tb.lsp_references, '[G]oto [R]eferences')
+			--Jumps to where the symbol is. Works with (fun/var/enum). Goes to interface if the definition is abstract.
+			lsp_map('gd', tb.lsp_definitions, '[G]oto [D]efinition')
+			-- useful, maby change to simpler keybinding 
+			-- Jump to the implementation, or list them if it is abstraction. Works with (fun/methods)
+			lsp_map('gri', tb.lsp_implementations, '[G]oto [I]mplementation')
+			-- FIND
+			-- Fuzzy find all the symbols in your current document. (variables, functions, types, etc.)
+			lsp_map('gs', tb.lsp_document_symbols, 'Open Document Symbols')
+			lsp_map('grs', tb.lsp_document_symbols, 'Open Document Symbols')
+			-- Fuzzy find all the symbols in your current workspace.
+			--  Similar to document symbols, except searches over your entire project. In java it lists annotations
+			lsp_map('gW', tb.lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
+
+			-- Diagnostic
+			lsp_map('gre', function()
+			  tb.diagnostics {
+				bufnr = 0,
+				layout_strategy = 'vertical',
+				layout_config = { preview_cutoff = 1, },       -- always show the preview
+			  } end, 'Show [E]rrors (buffer)')
+			lsp_map('grE', function()
+			  tb.diagnostics {
+				layout_strategy = 'vertical',
+				layout_config = { preview_cutoff = 1, },       -- always show the preview
+			  } end, 'Show [E]rrors (all buffers)')
+
+			-- Jump to the type of the word under your cursor. if you are on foo in `String foo` it jumps to String definition
+			--  Useful when you're not sure what type a variable is and you want to see
+			lsp_map('grt', tb.lsp_type_definitions, '[G]oto [T]ype Definition')
+		end
 		-- WARN: This is not Goto Definition, less useful. Use Goto definition in java, clojure, lua
 		--  For example, in C this would take you to the header.
 		lsp_map('grd', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
-
-		-- FIND
-		-- Fuzzy find all the symbols in your current document. (variables, functions, types, etc.)
-		lsp_map('gs', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
-		lsp_map('grs', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
-		-- Fuzzy find all the symbols in your current workspace.
-		--  Similar to document symbols, except searches over your entire project. In java it lists annotations
-		lsp_map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
-
-		-- Diagnostic
-		lsp_map('gre', function()
-		  require('telescope.builtin').diagnostics {
-			bufnr = 0,
-			layout_strategy = 'vertical',
-			layout_config = { preview_cutoff = 1, },       -- always show the preview
-		  } end, 'Show [E]rrors (buffer)')
-		lsp_map('grE', function()
-		  require('telescope.builtin').diagnostics {
-			layout_strategy = 'vertical',
-			layout_config = { preview_cutoff = 1, },       -- always show the preview
-		  } end, 'Show [E]rrors (all buffers)')
 		-- lsp_map('gre', vim.diagnostic.setloclist, 'Show [E]rrors') -- list
 		lsp_map('gk', function() vim.diagnostic.jump({count= -1,float = true}) end, 'Go to prev error')
 		lsp_map('gj', function() vim.diagnostic.jump({count= 1,float = true}) end, 'Go to next error')
@@ -1391,10 +1438,6 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 		-- Execute a code action, usually your cursor needs to be on top of an error
 		-- or a suggestion from your LSP for this to activate.
 		lsp_map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
-
-		-- Jump to the type of the word under your cursor. if you are on foo in `String foo` it jumps to String definition
-		--  Useful when you're not sure what type a variable is and you want to see
-		lsp_map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
   end,
 })
 
@@ -1467,7 +1510,9 @@ vim.diagnostic.config({
 })
 
 --{{{ markview https://github.com/OXY2DEV/markview.nvim
-require("markview").setup({
+local ok_markview, markview = pcall(require, "markview")
+if ok_markview then
+markview.setup({
 	enable = false,
     preview = {
 		map_gx = true,
@@ -1495,6 +1540,7 @@ require("markview").setup({
 require("markview.extras.editor").setup();
 require("markview.extras.headings").setup();
 require("markview.extras.checkboxes").setup();
+end
 --}}} 
 
 -- }}} 
