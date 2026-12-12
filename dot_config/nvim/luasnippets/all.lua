@@ -94,18 +94,22 @@ local snippets = {
 -- https://hub.espanso.org/contractions-en
 -- https://www.google.com/search?q=enlish abberivation[english abbreviation - Google Search]
 local abbreviations = {
-['.ty'] = 'Thank you.',
-['.wl'] = "I'd like to", 
-['.ih'] = "I have to",
-['.yh'] = "You have to", 
-['.idk'] = "I don't know,", 
-['.wdm'] = "What do you mean?",
-['.it'] = "I think,",
-['.idt'] = "I don't think,",
+['..ty'] = 'Thank you.',
+['..idu'] = "I'm sorry I don't understood.",
+['..wl'] = "I'd like to",
+['..ih'] = "I have to",
+['..yh'] = "You have to",
+['..idk'] = "I don't know,",
+['..wdm'] = "What do you mean?",
+['..it'] = "I think,",
+['..idt'] = "I don't think,",
+['..cyt'] = "Could you tell me,",
+['..cye'] = "Could you explain that.",
 }
 
 for i,v in pairs(abbreviations) do
-	table.insert(snippets, s( { trig = i, snippetType = 'autosnippet' }, t(v .. ' ')))
+	table.insert(snippets, s(i, t(v .. " ")))
+	-- table.insert(snippets, s( { trig = i, snippetType = 'autosnippet' }, t(v .. ' '))) won't add to the nvim-cmp
 end
 
 return snippets
