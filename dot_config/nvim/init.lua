@@ -30,26 +30,26 @@ vim.opt.rtp:prepend(lazypath)
 -- }}} 
 
 -- Autocommands {{{
-vim.api.nvim_create_autocmd( -- go to last loc when opening a buffe
-	'BufReadPost',
-	{
+vim.api.nvim_create_autocmd( 'BufReadPost', {
+	desc = 'go to last loc when opening a buffe',
 		command = [[if @% !~# '\.git[\/\\]COMMIT_EDITMSG$' && line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g`\"" | endif]],
 	}
 )
 
 local update_config = vim.api.nvim_create_augroup('update-chezmoi-config', { clear = true })
 vim.api.nvim_create_autocmd("BufWritePost", { -- or VimLeavePre
+  desc = "Apply chezmoi changes after writing a chezmoi file",
 	group = update_config,
   pattern = os.getenv("HOME") .. "/.local/share/chezmoi/*",
   callback = function(args)
 	  -- the --force flag, will override files in ~/.config
     vim.fn.system({ "chezmoi", "apply", "--force", "--source-path", args.file })
 	end,
-  desc = "Apply chezmoi changes after writing a chezmoi file",
 })
 
 -- has to be after chezmoi apply, but even that 
 vim.api.nvim_create_autocmd("BufWritePost", {
+	desc = 'compile fennel',
 	group = update_config,
   pattern = "*.fnl",
   callback = function(args)
@@ -71,18 +71,8 @@ vim.api.nvim_create_autocmd("BufWritePost", {
   end,
 })
 
-vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
-	pattern = { '*.json' },
-	command = [[set filetype=json]],
-})
--- doesn't work well and runs plugin
--- vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
--- 	pattern = { '*.edn' },
--- 	command = [[set filetype=clojure]],
--- })
-
--- add a file to fasder index
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+	desc = 'add a file to fasder index',
   callback = function(args)
     local file = args.file
     if file == "" then return end
@@ -99,25 +89,18 @@ vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
 	command = [[set filetype=text]],
 })
 vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+	desc = 'Spellcheck for the posts',
 	pattern = { 'qutebrowser-editor-*', 'compose.*', '/tmp/*.md', '/tmp/txt/*' },
 	command = [[setlocal spell spelllang=en | startinsert]],
 })
-vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
-	pattern = { '*.{md,mdwn,mkd,mkdn,mark,markdown}' },
-	command = [[set filetype=markdown]],
-})
-vim.api.nvim_create_autocmd( -- Prefer Neovim terminal insert mode to normal mode. IDK if it's default mode
-	'BufEnter', {
+vim.api.nvim_create_autocmd( 'BufEnter', {
+	desc = "Prefer Neovim terminal insert mode to normal mode. IDK if it's default mode",
 	pattern = { 'term://*' },
 	command = [[startinsert]],
 })
 vim.api.nvim_create_autocmd('TextYankPost', {
 	command = 'silent! lua vim.highlight.on_yank {timeout=600}',
 	group = vim.api.nvim_create_augroup('YankHighlight', { clear = true }), -- clear true is default
-})
-vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
-	pattern = { '*.todo' },
-	command = [[set filetype=todo]],
 })
 -- compile and execute 
 local lang_maps = {
@@ -142,6 +125,26 @@ for lang, data in pairs(lang_maps) do
 		{ command = "nnoremap <Leader>e :split<CR>:terminal " .. data.exec .. "<CR>", pattern = lang }
 	)
 end
+-- formats
+vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+	pattern = { '*.todo' },
+	command = [[set filetype=todo]],
+})
+-- idk if it is needed
+vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+	pattern = { '*.{md,mdwn,mkd,mkdn,mark,markdown}' },
+	command = [[set filetype=markdown]],
+})
+vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+	desc = 'Set filetype to json',
+	pattern = { '*.json' },
+	command = [[set filetype=json]],
+})
+-- doesn't work well and runs plugin
+-- vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
+-- 	pattern = { '*.edn' },
+-- 	command = [[set filetype=clojure]],
+-- })
 -- doesn't work with keybinding in zsh
 -- autocmd BufDelete * if len(filter(range(1, bufnr('$')), '! empty(bufname(v:val)) && buflisted(v:val)')) == 1 | quit | endif 
 -- }}} 
@@ -1011,8 +1014,8 @@ require("codediff").setup({
       focus_explorer  = "<leader>e",
       next_hunk       = ",n",
       prev_hunk       = ",p",
-      next_file       = "]f",
-      prev_file       = "[f",
+      next_file       = "gj",
+      prev_file       = "gk",
       toggle_layout   = "t",
       toggle_compact  = "gc",
       stage_hunk      = "<leader>hs",
