@@ -1,3 +1,4 @@
+-- folding format --{{{= plugin name [url]}}} for better search \{=
 -- S-k - jump to help page
 -- free keybinding leader-b/B, c-h/l 
 -- esc something
@@ -14,7 +15,7 @@
 local utils = require 'utils'
 local HOME = os.getenv 'HOME'
 
---{{{ lazy
+--{{{= lazy
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
   vim.fn.system({
@@ -29,7 +30,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 -- }}} 
 
--- Autocommands {{{
+--{{{= Autocommands
 vim.api.nvim_create_autocmd( 'BufReadPost', {
 	desc = 'go to last loc when opening a buffe',
 		command = [[if @% !~# '\.git[\/\\]COMMIT_EDITMSG$' && line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g`\"" | endif]],
@@ -149,7 +150,7 @@ vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
 -- autocmd BufDelete * if len(filter(range(1, bufnr('$')), '! empty(bufname(v:val)) && buflisted(v:val)')) == 1 | quit | endif 
 -- }}} 
 
--- SETTINGS {{{
+--{{{= SETTINGS
 -- vim.o.ch = 0 -- hide command, from v8
 
 -- New UI opt-in
@@ -228,8 +229,8 @@ vim.opt.diffopt = {
 
 -- }}} 
 
--- SHORTCUTS {{{
--- map functions {{{
+--{{{= SHORTCUTS
+--{{{= map functions
 
 local key = vim.keymap.set
 function map(mode, shortcut, command, desc, opts)
@@ -357,7 +358,7 @@ imap('<C-e>', '<C-o>$', 'End of line') -- or not blank g_
 map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
 map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
 
--- Tabs, windows and terminal{{{
+--{{{= Tabs, windows and terminal
 
 -- Tabs
 nmap('<tab>', 'gt', 'Next tab')
@@ -417,7 +418,7 @@ vmap('<A-r>', '"hy:%s/<C-r>h//g<left><left><cmd>', 'Replace visual selection')
 nmap('yu', ':let @+ = expand("%:p")<cr>', 'Copy file path to clipboard') -- copy current file path and name into clipboard
 -- }}} 
 
--- TEXT OBJECTS {{{
+--{{{= TEXT OBJECTS
 -- current line e.g. yol
 -- xmap('il', '^vg_')
 xmap('ol', '^og_', 'Select line')
@@ -427,7 +428,7 @@ xmap('oa', ':<c-u>normal! G$Vgg0<cr>', 'Select all')
 omap('oa', ':<c-u>normal! GVgg<cr>', 'Select all in operator mode') 
 -- }}}
 
--- MACROS {{{
+--{{{= MACROS
 --"""" kindle put cursor on ===
 vim.fn.setreg('k', 'd3joj' )
 -- code
@@ -447,7 +448,7 @@ vim.fn.setreg('u', 'a]()hp0i[') -- markdown link
 vim.fn.setreg('f', 'f)a kb  ') 
 -- }}} 
 
--- PLUGINS {{{ 
+--{{{= PLUGINS
 	-- Move small configuration to plugins.lua, left only shortcuts
 require("lazy").setup("plugins")
 nmap('<F11>', ':Lazy<CR>', 'Open Lazy')
@@ -523,7 +524,7 @@ if ok_wk then
 end
 --}}}
 
--- {{{ nvim-autopairs https://github.com/windwp/nvim-autopairs?tab=readme-ov-file#fastwrap
+--{{{= nvim-autopairs https://github.com/windwp/nvim-autopairs?tab=readme-ov-file#fastwrap
 local ok_autopairs, autopairs = pcall(require, 'nvim-autopairs')
 if ok_autopairs then
 	autopairs.setup({
@@ -531,15 +532,16 @@ if ok_autopairs then
 	})
 end
 --}}}
--- taskmaker {{{
+
+--{{{= taskmaker
 vlocLeader('w', '<cmd>TaskmakerAddTasks <CR>', 'Add tasks from selection')
 nlocLeader('x', '<cmd>TaskmakerToggle <CR>', 'Toggle taskmaker') -- }}} 
 
--- Windows {{{
+--{{{= Windows
 nleader('M', '<Cmd>WindowsToggleAutowidth<CR>', 'Toggle auto width')
 nleader('m', '<Cmd>WindowsMaximize<CR>', 'Maximize window') -- }}} 
 
--- calendar.vim {{{
+--{{{= calendar.vim
 vim.cmd 'source ~/Documents/Ustawienia/private/calendar.vim'
 vim.g.calendar_google_calendar = 1
 vim.g.calendar_google_task = 1
@@ -551,7 +553,7 @@ vim.g.calendar_cyclic_view = 1
 nmap('<F9>', ':Calendar -view=day_7<CR>', 'Open calendar week view')
 nmap('<F21>', ':Calendar -view=year -split=horizontal -position=below -height=10 <CR>', 'Open calendar year view') -- shift F9 -- }}} 
 
--- undo tree  native {{{
+--{{{= undo tree native
 	-- I had an issue, maybe with lazy, so I lazy load it
 nmap('<S-A-u>', function()
   vim.cmd.packadd("nvim.undotree")
@@ -563,7 +565,7 @@ if vim.fn.has 'persistent_undo' == 1 then
 	vim.o.undofile = true
 end -- }}} 
 
---{{{ diffundo https://github.com/dsummersl/diffundo.nvim
+--{{{= diffundo https://github.com/dsummersl/diffundo.nvim
 --but it only show the diff, can't restore
 local function diffundo_win()
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
@@ -586,7 +588,7 @@ nmap('<A-r>', ':Diffundo earlier<cr>', 'Diffundo earlier')
 nmap('<S-A-r>', ':Diffundo later<cr>', 'Diffundo later')
 --}}} 
 
--- lazyList {{{
+--{{{= lazyList
 nmap('glt', ":LazyList '.'<CR>", 'LazyList title') -- title
 vmap('glt', ":LazyList '.'<CR>", 'LazyList title')
 nmap('gll', ":LazyList '* '<CR>", 'LazyList unordered') -- unordered list
@@ -633,7 +635,7 @@ nmap('glmo', ":LazyList '1. '<CR>", 'LazyList markdown ordered')
 vmap('glmo', ":LazyList '1. '<CR>", 'LazyList markdown ordered')
 -- }}} 
 
--- vim-asciidoctor {{{
+--{{{= vim-asciidoctor
 --  https://github.com/habamax/vim-asciidoctor
 nmap('<F19>', ':Asciidoctor2DOCX<CR>', 'Convert asciidoctor to DOCX') -- S-F7
 vim.g.asciidoctor_syntax_conceal = 1
@@ -645,7 +647,7 @@ vim.g.asciidoctor_fenced_languages = { 'java', 'typescript', 'javascript', 'bash
 vim.g.asciidoctor_img_paste_command = 'xclip -selection clipboard -t image/png -o > %s%s'
 nmap('<A-p>', ':AsciidoctorPasteImage<CR>', 'Paste image in asciidoctor') -- }}} 
 
--- vim-markdown syntax {{{
+--{{{= vim-markdown syntax
 vim.g.vim_markdown_fenced_languages = 'java=java'
 vim.g.vim_markdown_toc_autofit = 1
 vim.g.vim_markdown_folding = 0
@@ -653,13 +655,13 @@ vim.g.vim_markdown_fold_options = 0
 -- vim.g.vim_markdown_folding_level = 6
 -- vim.g.vim_markdown_folding_style_pythonic = 1 -- }}} 
 
--- RestNvim {{{
+--{{{= RestNvim
 -- https://github.com/NTBBloodbath/rest.nvim#usage
 nmap('<leader>r', '<Plug>RestNvim<cr>', 'Run HTTP request', { noremap = false })
 nmap('<leader>rr', '<Plug>RestNvimLast<cr>', 'Run last HTTP request', { noremap = false })
 nmap('<leader>rp', '<Plug>RestNvimPreview<cr>', 'Preview HTTP request', { noremap = false }) -- }}} 
 
--- browser.nvim {{{
+--{{{= browser.nvim
 -- https://github.com/lalitmee/browse.nvim 
 local bookmarks = {
     ['youtube'] = 'https://www.youtube.com/results?search_query=%s',
@@ -719,8 +721,7 @@ if ok_browse then
 end
 -- }}} 
 
--- Telescope {{{
---  https://github.com/nvim-telescope/telescope.nvim#pickers
+--{{{= Telescope https://github.com/nvim-telescope/telescope.nvim#pickers
 -- excluded files and folders in .ignore
 vim.o.maxmempattern = 3000 -- fix pattern uses more memory than 'maxmempattern', default is 2000
 
@@ -839,12 +840,12 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 	-- nmap('ty', '<cmd>Telescope yank_history <cr>')
 end -- }}} 
 
--- urlview {{{ 
+--{{{= urlview
 -- https://github.com/axieax/urlview.nvim
 nmap('<Leader>u', ':UrlView<cr>', 'View URLs in buffer') 
 -- }}} 
 
--- previm {{{
+--{{{= previm
 --  https://github.com/previm/previm
 vim.g.previm_open_cmd = 'firefox'
 nmap('<leader>v', ':PrevimOpen <CR>', 'Open preview')
@@ -853,7 +854,7 @@ nmap('<leader>v', ':PrevimOpen <CR>', 'Open preview')
 vim.g.previm_disable_default_css = 1
 vim.g.previm_custom_css_path = HOME .. '/.config/nvim/custom/md-prev.css' -- }}} 
 
--- yanky {{{
+--{{{= yanky
 	-- maybe causes crash
 -- https://github.com/gbprod/yanky.nvim#%EF%B8%8F-special-put
 nmap('p', "<Plug>(YankyPutAfter)", 'Put after', { noremap = false })
@@ -865,8 +866,7 @@ nmap("<A-n>", "<Plug>(YankyCycleForward)", 'Cycle yank forward', { noremap = fal
 nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = false }) 
 -- }}} 
 
--- nvim-cmp {{{
--- https://github.com/hrsh7th/nvim-cmp
+--{{{= nvim-cmp https://github.com/hrsh7th/nvim-cmp
 local ok_cmp, cmp = pcall(require, 'cmp')
 if ok_cmp then
 cmp.setup {
@@ -957,8 +957,7 @@ end
 end
 -- }}}
 
--- marks {{{
--- https://github.com/chentoast/marks.nvim
+--{{{= marks https://github.com/chentoast/marks.nvim
 local ok_marks, marks = pcall(require, 'marks')
 if ok_marks then
 marks.setup {
@@ -986,7 +985,7 @@ nmap('mL', ':BookmarksListAll<cr>', 'List all bookmarks') -- groupmarks
 end
 -- }}} 
 
---{{{ remark.nvim https://github.com/smnatale/remark.nvim
+--{{{= remark.nvim https://github.com/smnatale/remark.nvim
 local ok_remark, remark = pcall(require, "remark")
 if ok_remark then
 	map({ "n", "x" }, "mr", "<cmd>RemarkComment<cr>")
@@ -1001,7 +1000,7 @@ if ok_remark then
 end
 --}}} 
 
---{{{ codediff https://github.com/esmuellert/codediff.nvim
+--{{{= codediff https://github.com/esmuellert/codediff.nvim
 local ok_codediff, codediff = pcall(require, "codediff")
 if ok_codediff then
 -- All files changed since last commit (working tree overview)
@@ -1071,7 +1070,7 @@ codediff.setup({
 })
 end --}}} 
 
--- gitsigns {{{
+--{{{= gitsigns
 local ok_gitsigns, gitsigns = pcall(require, 'gitsigns')
 if ok_gitsigns then
 gitsigns.setup {
@@ -1113,7 +1112,7 @@ gitsigns.setup {
 }
 end -- }}} 
 
---{{{ neogit https://github.com/NeogitOrg/neogit
+--{{{= neogit https://github.com/NeogitOrg/neogit
 local ok_neogit, neogit = pcall(require, 'neogit')
 if ok_neogit then
 nmap(",gg", neogit.open, "Open Neogit UI")
@@ -1163,7 +1162,7 @@ neogit.setup {
   },
 } --}}} 
 
--- translate {{{
+--{{{= translate
 --https://github.com/uga-rosa/translate.nvim
 -- let g:deepl_api_auth_key = 'MY_AUTH_KEY'
 -- command = "deepl_free", -- require credit card
@@ -1177,7 +1176,7 @@ nmap('<LocalLeader>pr', 'viw:Translate PL -source=EN -output=replace<CR>', 'Tran
 xmap('<LocalLeader>pr', 'viw:Translate PL -source=EN -output=replace<CR>', 'Translate selection EN to PL and replace')
 -- }}} 
 
--- grammarous {{{
+--{{{= grammarous
 vim.g['grammarous#use_vim_spelllang'] = 1
 -- vim.g['grammarous#enable_spell_check'] = 1
 -- https://github.com/rhysd/vim-grammarous/issues/110#issuecomment-1404863074
@@ -1189,7 +1188,7 @@ nlocLeader('cl', '<Plug>(grammarous-move-to-next-error)', 'Next grammar error', 
 nlocLeader('cf', '<Plug>(grammarous-fixit)', 'Fix grammar error', { noremap = false }) --	Fix the error under the cursor automatically
  -- }}} 
 
--- nap-nvim {{{
+--{{{= nap-nvim
 -- Quickly jump between next and previous NeoVim buffer, tab, file, spell, change list, jump list quickfix, diagnostic, etc. 
 -- good for diagnostic/spell errors
 -- next_repeat/prev_repeat lets you keep cycling through the same kind of navigation
@@ -1209,12 +1208,11 @@ if ok_nap then
 end
 -- }}} 
 
--- ZenMode {{{
--- https://github.com/folke/zen-mode.nvim
+--{{{= ZenMode https://github.com/folke/zen-mode.nvim
 nmap('<F6>', ':ZenMode <CR>', 'Toggle Zen mode')
 -- }}} 
 
--- LuaSnip {{{
+--{{{= LuaSnip
 local ok_ls, ls = pcall(require, "luasnip")
 if ok_ls then
 nmap('<F16>', '<cmd>lua require("luasnip.loaders.from_lua").load({paths = "~/.config/nvim/luasnippets/"})<cr>', 'Reload LuaSnippets')
@@ -1239,7 +1237,7 @@ end, 'luasnip next choice', {silent = true})
 end
 -- }}} 
 
---{{{ parrot.nvim https://github.com/frankroeder/parrot.nvim
+--{{{= parrot.nvim https://github.com/frankroeder/parrot.nvim
 -- In visual mode the selected text is added to the chat.
 locLeader({'n', 'v'}, 'aa', '<cmd>PrtChatToggle<CR>', 'Parrot: toggle last chat')
 locLeader({'n', 'v'}, 'an', '<cmd>PrtChatNew<CR>', 'Parrot: new chat')
@@ -1283,7 +1281,7 @@ end
 imap('<c-x>', '<Esc><cmd>PrtGrammar<CR>', 'grammar correction')
 --}}} 
 
--- {{{  Substitute. nvim  https://github.com/gbprod/substitute.nvim
+--{{{= Substitute.nvim https://github.com/gbprod/substitute.nvim
 local ok_substitute, substitute = pcall(require, "substitute")
 if ok_substitute then
 	local ok_yanky, yanky_integration = pcall(require, "yanky.integration")
@@ -1300,7 +1298,7 @@ end
 -- nmap('<A-r>', function() require('substitute.range').word({range = { motion = '%' }}) end, { noremap = true, desc ='Substitute - word in file'}) -- it doesn't work for whole file 
 --}}}
 
--- LSP Tree-sitter Diagnostics {{{
+--{{{= LSP Tree-sitter Diagnostics
 
 local ok_mason, mason = pcall(require, "mason")
 if ok_mason then
@@ -1509,7 +1507,7 @@ vim.diagnostic.config({
 -- 	},
 })
 
---{{{ markview https://github.com/OXY2DEV/markview.nvim
+--{{{= markview https://github.com/OXY2DEV/markview.nvim
 local ok_markview, markview = pcall(require, "markview")
 if ok_markview then
 markview.setup({
@@ -1545,7 +1543,7 @@ end
 
 -- }}} 
 
--- COLORSCHEMES {{{
+--{{{= COLORSCHEMES
 local function getBackground(hour)
 		local hour = hour and hour or 20
 		local currentHour = tonumber(os.date '%H')
