@@ -1,4 +1,5 @@
-
+-- If a function accept a parameter, you should wrap the return in a new function.
+-- utils.copy_ref({}),
 local M = {}
 
 --------------------------------------------------

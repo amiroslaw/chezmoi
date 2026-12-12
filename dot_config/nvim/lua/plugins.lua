@@ -258,6 +258,7 @@ return {
 	{ 'lewis6991/gitsigns.nvim', event = { 'BufReadPre', 'BufNewFile' } },
 	{ "NeogitOrg/neogit", lazy = true, cmd = "Neogit", },
 	{ "esmuellert/codediff.nvim", cmd = "CodeDiff", },
+	{ "smnatale/remark.nvim", opts = {} },
 	'kylechui/nvim-surround',
 	{ "roobert/surround-ui.nvim",
 		dependencies = { "kylechui/nvim-surround", "folke/which-key.nvim", },

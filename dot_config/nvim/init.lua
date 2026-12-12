@@ -1,5 +1,5 @@
 -- S-k - jump to help page
--- free keybinding leader-b/B
+-- free keybinding leader-b/B, c-h/l 
 -- esc something
 -- enter 
 -- TODO 
@@ -539,31 +539,6 @@ vim.g.calendar_cyclic_view = 1
 nmap('<F9>', ':Calendar -view=day_7<CR>', 'Open calendar week view')
 nmap('<F21>', ':Calendar -view=year -split=horizontal -position=below -height=10 <CR>', 'Open calendar year view') -- shift F9 -- }}} 
 
--- marks {{{
--- https://github.com/chentoast/marks.nvim
-require('marks').setup {
-	mappings = {
-		preview = 'm;', -- m;a show mark in popup
-		set_bookmark0 = 'm0',
-		toggle = 'mm', -- set_next = 'mm', it's the same
-		delete_buf = 'mx',
-		next = 'mn',
-		prev = 'mp',
-		next_bookmark = 'mN', -- next in the current group
-		prev_bookmark = 'mP',
-		delete_bookmark = 'mX',
-		annotate = 'm/', -- only for groupmarks
-	},
-	bookmark_0 = { -- groupmarks remove by dm0
-		sign = '⚑',
-		virt_text = 'TODO',
-	},
-}
-nmap('ml', ':MarksListBuf<cr>', 'List marks in buffer')
-nmap('mA', ':MarksListAll<cr>', 'List all marks')
-nmap('mL', ':BookmarksListAll<cr>', 'List all bookmarks') -- groupmarks
--- }}} 
-
 -- undo tree  native {{{
 	-- I had an issue, maybe with lazy, so I lazy load it
 nmap('<S-A-u>', function()
@@ -964,6 +939,44 @@ dict.setup {
 } 
 -- }}}
 
+-- marks {{{
+-- https://github.com/chentoast/marks.nvim
+require('marks').setup {
+	mappings = {
+		preview = 'm;', -- m;a show mark in popup
+		set_bookmark0 = 'm0',
+		toggle = 'mm', -- set_next = 'mm', it's the same
+		delete_buf = 'mx',
+		next = 'mn',
+		prev = 'mp',
+		next_bookmark = 'mN', -- next in the current group
+		prev_bookmark = 'mP',
+		delete_bookmark = 'mX',
+		annotate = 'm/', -- only for groupmarks
+	},
+	bookmark_0 = { -- groupmarks remove by dm0
+		sign = '⚑',
+		virt_text = 'TODO',
+	},
+}
+nmap('ml', ':MarksListBuf<cr>', 'List marks in buffer')
+nmap('mA', ':MarksListAll<cr>', 'List all marks')
+nmap('mx', '<Plug>(Marks-deletebuf)', 'Delete marks in buffer', { noremap = false })
+nmap('mL', ':BookmarksListAll<cr>', 'List all bookmarks') -- groupmarks
+-- }}} 
+
+--{{{ remark.nvim https://github.com/smnatale/remark.nvim
+map({ "n", "x" }, "mr", "<cmd>RemarkComment<cr>")
+nmap("mf", "<cmd>RemarkComment!<cr>")
+nmap("md", "<cmd>RemarkDone<cr>")
+nmap("mv", "<cmd>RemarkView<cr>") -- it can replace edit and delete
+require("remark").setup({
+  open = "vsplit", -- where :RemarkView opens: "vsplit", "split", "tab", "current"
+  snippets = true, -- include the commented code
+  virtual_text = false, -- the first line of each remark at the end of its code
+})
+--}}} 
+
 --{{{ codediff https://github.com/esmuellert/codediff.nvim
 -- All files changed since last commit (working tree overview)
 nmap(',d', ':CodeDiff<CR>', 'CodeDiff: working tree changes') -- and toggle other panes
@@ -1324,6 +1337,7 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 		-- shows the parameter list of the function you're currently calling, cursor can be on a parameter. Doesn't worki in java
 		nmap('grs', vim.lsp.buf.signature_help, 'LSP: [S]ignature help', { buffer = event.buf})
 		-- shows documentation f
+		lsp_map('gh', vim.lsp.buf.hover, '[H]over')
 		lsp_map('grh', vim.lsp.buf.hover, '[H]over')
 
 		-- Rename the variable under your cursor.
@@ -1363,8 +1377,8 @@ group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 			layout_config = { preview_cutoff = 1, },       -- always show the preview
 		  } end, 'Show [E]rrors (all buffers)')
 		-- lsp_map('gre', vim.diagnostic.setloclist, 'Show [E]rrors') -- list
-		lsp_map(',j', function() vim.diagnostic.jump({count= 1,float = true}) end, 'Go to next error')
-		lsp_map(',k', function() vim.diagnostic.jump({count= -1,float = true}) end, 'Go to prev error')
+		lsp_map('gk', function() vim.diagnostic.jump({count= -1,float = true}) end, 'Go to prev error')
+		lsp_map('gj', function() vim.diagnostic.jump({count= 1,float = true}) end, 'Go to next error')
 		lsp_map('grq', toggle_diagnostics, 'Toggle diagnostics')
 
 		map({'n', 'v'}, "grf", function()
