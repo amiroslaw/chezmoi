@@ -635,8 +635,8 @@ nmap('glmo', ":LazyList '1. '<CR>", 'LazyList markdown ordered')
 vmap('glmo', ":LazyList '1. '<CR>", 'LazyList markdown ordered')
 -- }}} 
 
---{{{= vim-asciidoctor
---  https://github.com/habamax/vim-asciidoctor
+--{{{= vim-asciidoctor https://github.com/habamax/vim-asciidoctor
+vim.o.conceallevel=2
 nmap('<F19>', ':Asciidoctor2DOCX<CR>', 'Convert asciidoctor to DOCX') -- S-F7
 vim.g.asciidoctor_syntax_conceal = 1
 vim.g.asciidoctor_folding = 2
