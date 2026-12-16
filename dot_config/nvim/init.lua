@@ -353,10 +353,8 @@ imap('<C-f>', '<C-o>l', 'Right char')
 imap('<C-b>', '<C-o>h', 'Left char')
 imap('<C-a>', '<C-o>0', 'Start of line') -- or not blank _
 imap('<C-e>', '<C-o>$', 'End of line') -- or not blank g_
-
--- jump paragraphs next line in insert mode
-map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
-map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
+map({'n', 'i'}, '<C-h>', 'g;', 'Previous change')
+map({'n', 'i'}, '<C-S-h>', 'g,', 'Next change')
 
 --{{{= Tabs, windows and terminal
 
@@ -462,6 +460,9 @@ nleader("c", utils.chezmoi_re_add, "Chezmoi re-add current file" )
 nmap("gX", utils.vertopen_url, "Preview website in markdown")
 nmap("<A-y>", utils.copy_ref({}), "Copy file path" )
 vmap("<A-y>", utils.copy_ref({ visual = true }), "Copy file path with line range" )
+-- jump paragraphs next line in insert mode
+map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
+map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
 
 nmap('<C-n>', function()
   if not utils.has_multicursors() then
@@ -799,7 +800,7 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 		  },
 		}
 
-	vim.keymap.set('n', '<C-e>', require('telescope.builtin').spell_suggest, { desc = 'Spelling suggestions' })
+	nmap('<C-e>', require('telescope.builtin').spell_suggest, 'Spelling suggestions')
 	require("telescope").load_extension("ui-select")
 	nmap('<c-s>', '<cmd>Telescope live_grep<cr>', 'Live grep')
 	-- COOL
@@ -1213,12 +1214,23 @@ if ok_nap then
 	    prev_prefix = "<a-,>",
 	    next_repeat = "<c-.>",
 	    prev_repeat = "<c-,>",
-	    operators = {   ["c"] = {
+	    operators = {   
+			["c"] = {
+			  next = { rhs = "g;", opts = { desc = "Older edit (change-list) item" } },
+			  prev = { rhs = "g,", opts = { desc = "Newer edit (change-list) item" } },
+			},
+			["j"] = { -- Jumplist
+			  next = { rhs = "<C-i>", opts = { desc = "Newer jump" } },
+			  prev = { rhs = "<C-o>", opts = { desc = "Older jump" } },
+			},
+			["g"] = {
 	        next = { rhs = '<Plug>(grammarous-move-to-next-error)', opts = {desc = "grammarous-move-to-next", noremap = false} },
 	        prev = { rhs = '<Plug>(grammarous-move-to-previous-error)', opts = {desc = "grammarous-move-to-prev", noremap = false} },
 	        mode = { "n" },
 	    }, },
 	})
+require("nap").map('d', require("nap").gitsigns())
+require("nap").map('o', require("nap").aerial()) --outline
 end
 -- }}} 
 
