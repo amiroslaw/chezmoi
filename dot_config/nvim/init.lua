@@ -161,6 +161,7 @@ vim.o.termguicolors = true
 vim.b.buftype = '' -- fix Cannot write buftype option is set
 vim.o.switchbuf   = 'usetab'       -- Use already opened buffers when switching
 vim.o.laststatus = 3
+-- vim.o.follow = true -- follow multicursor you don't need to do `q=`
 -- vim.b.timeoutlen = 500 -- Time in milliseconds to wait for a mapped sequence to complete.
 -- podpowiedzi
 vim.o.wildmode = 'longest,list,full'
@@ -232,7 +233,6 @@ vim.opt.diffopt = {
 --{{{= SHORTCUTS
 --{{{= map functions
 
-local key = vim.keymap.set
 function map(mode, shortcut, command, desc, opts)
   if type(desc) == "table" and opts == nil then
     opts = desc
@@ -462,6 +462,20 @@ nleader("c", utils.chezmoi_re_add, "Chezmoi re-add current file" )
 nmap("gX", utils.vertopen_url, "Preview website in markdown")
 nmap("<A-y>", utils.copy_ref({}), "Copy file path" )
 vmap("<A-y>", utils.copy_ref({ visual = true }), "Copy file path with line range" )
+
+nmap('<C-n>', function()
+  if not utils.has_multicursors() then
+    return '2q=' .. utils.word_start_motion() .. '1Q*'
+  end
+  return '1Qn'
+end, 'Add cursor at match start and select next occurrence', { expr = true, remap = true  })
+
+nmap('<Esc>', function()
+  if utils.has_multicursors() then
+    return ']C1q=<Cmd>nohlsearch<CR>'
+  end
+  return '<Cmd>nohlsearch<CR><Esc>'
+end, 'Finish multicursor selection and clear search highlights', { expr = true, remap = true  })
 
 -- require("conform").formatters.stylua = {
 -- 	args = { '--config-path', vim.fn.expand '~/.config/stylua/stylua.toml' },

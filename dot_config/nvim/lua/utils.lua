@@ -3,6 +3,30 @@
 local M = {}
 
 --------------------------------------------------
+--                 multicursor                  --
+--------------------------------------------------
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+
+function M.has_multicursors()
+  return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}) > 0
+end
+
+function M.word_start_motion()
+  local col = vim.fn.col('.')
+  local line = vim.fn.getline('.')
+  local cur_char = line:sub(col, col)
+  local prev_char = col > 1 and line:sub(col - 1, col - 1) or ''
+
+  if cur_char:match('%s') then
+    return 'w'
+  end
+  if prev_char:match('[%w_]') then
+    return 'b'
+  end
+  return ''
+end
+
+--------------------------------------------------
 ----                 Chezmoi re-add current file  --
 --------------------------------------------------
 function M.chezmoi_re_add(file_path)
