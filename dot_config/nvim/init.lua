@@ -331,7 +331,7 @@ nmap('zp', '[z <cr>', 'Previous fold start')
 nmap('zo', 'zO <cr>', 'Open all folds')
 nmap('zO', 'zo <cr>', 'Open fold')
 
-nmap('<space><space>', ':w<CR>', 'Save on double escape') -- saving 2x esc
+nmap('<space><space>', ':wall<CR>', 'Save in all buffers') -- saving 2x esc
 -- TODO check out
 nmap('<leader>sudo ', ':w !sudo tee % <CR><CR>', 'Save with sudo') -- leader to backslash \w saving as root
 nmap('<S-X>', '<C-^>', 'Alternate file') -- alternate-file file that was last edited in the current window.
@@ -995,7 +995,7 @@ marks.setup {
 }
 nmap('ml', ':MarksListBuf<cr>', 'List marks in buffer')
 nmap('mA', ':MarksListAll<cr>', 'List all marks')
-nmap('mx', '<Plug>(Marks-deletebuf)', 'Delete marks in buffer', { noremap = false })
+nmap('mq', '<Plug>(Marks-deletebuf)', 'Delete marks in buffer', { noremap = false })
 nmap('mL', ':BookmarksListAll<cr>', 'List all bookmarks') -- groupmarks
 end
 -- }}} 
@@ -1006,6 +1006,7 @@ if ok_remark then
 	map({ "n", "x" }, "mr", "<cmd>RemarkComment<cr>")
 	nmap("mf", "<cmd>RemarkComment!<cr>")
 	nmap("md", "<cmd>RemarkDone<cr>")
+	nmap('mx', '<cmd>RemarkClear<cr>')
 	nmap("mv", "<cmd>RemarkView<cr>") -- it can replace edit and delete
 	remark.setup({
 	  open = "vsplit", -- where :RemarkView opens: "vsplit", "split", "tab", "current"
@@ -1046,28 +1047,29 @@ codediff.setup({
   },
   keymaps = {
     view = {
+      show_help       = "gh",
       quit            = { "q", "<Esc>" },
+	toggle_staged_view = "gS", -- Swap between staged/unstaged view of current file (#352)
+      toggle_stage    = "-",
       toggle_explorer = "<leader>b",
       focus_explorer  = "<leader>e",
-      next_hunk       = ",n",
-      prev_hunk       = ",p",
-      next_file       = "gj",
-      prev_file       = "gk",
+      next_hunk       = ",j",
+      prev_hunk       = ",k",
+      next_file       = ",n",
+      prev_file       = ",p",
       toggle_layout   = "t",
       toggle_compact  = "gc",
       stage_hunk      = "<leader>hs",
       unstage_hunk    = "<leader>hu",
       discard_hunk    = "<leader>hr",
-      toggle_stage    = "-",
-      show_help       = "gh",
     },
     explorer = {
+      restore       = "X", -- Discard changes in  file https://github.com/esmuellert/codediff.nvim/issues/296
       select        = "<CR>",
       hover         = "K",
       refresh       = "R",
       stage_all     = "S",
       unstage_all   = "U",
-      restore       = "X",
     },
     conflict = {
       accept_incoming     = "<leader>ct",
@@ -1091,10 +1093,10 @@ if ok_gitsigns then
 gitsigns.setup {
 	on_attach = function(bufnr)
 		local gs = package.loaded.gitsigns
-		-- Navigation in diff-mode there are [c ]c
-		nmap(',n', function()
+		-- Navigation in diff-mode there are [c ]c, idk if needed with codediff
+		nmap(',j', function()
 			if vim.wo.diff then
-				return ',n'
+				return ',j'
 			end
 			vim.schedule(function()
 				gs.next_hunk()
@@ -1102,9 +1104,9 @@ gitsigns.setup {
 			return '<Ignore>'
 		end, 'GIT: Next hunk', { expr = true, buffer = bufnr })
  
-		nmap(',p', function()
+		nmap(',k', function()
 			if vim.wo.diff then
-				return ',p'
+				return ',k'
 			end
 			vim.schedule(function()
 				gs.prev_hunk()
@@ -1583,7 +1585,7 @@ end
 -- vim.cmd 'colorscheme flattened_light'
 -- vim.cmd [[let ayucolor="light" ]]
 local colorscheme_default = "solarized8_high"
-local colorscheme_treesitter = "tokyonight-storm"
+local colorscheme_treesitter = "tokyonight-day"
 vim.g.tokyonight_style = "moon"
 
 vim.cmd("colorscheme " .. colorscheme_treesitter)
