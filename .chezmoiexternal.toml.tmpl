@@ -4,6 +4,9 @@
 # linux versions - musl - ok jak jest tylko to 
 # https://www.chezmoi.io/reference/templates/github-functions/gitHubLatestReleaseAssetURL/
 
+# stripComponents	= 1 gdzy chcemy wypakować od razu pliki bez tworzenia dodatkowego katalogu - ważne bo przy `[]` chezmoi już tworzy własny katalog
+# path - where the file is located in the archive  `./name` means it is inside a folder
+
 # BUILD
 # without refreshPeriod you should run, this otherwise it won't fetch the repo
 # chezmoi apply --refresh-externals 
@@ -28,6 +31,14 @@
     type = "archive-file"
     url = {{ gitHubLatestReleaseAssetURL "babashka/babashka" "babashka-*-linux-amd64-static.tar.gz" | quote }}
     path = "bb"
+    executable = true
+    refreshPeriod = "168h"
+
+[".local/bin/eilmeldung"]
+    type = "archive-file"
+    url = {{ gitHubLatestReleaseAssetURL "christo-auer/eilmeldung" "eilmeldung-x86_64-unknown-linux-musl-*.tar.gz" | quote }}
+    path = "./eilmeldung"
+	stripComponents = 1
     executable = true
     refreshPeriod = "168h"
 
@@ -76,14 +87,6 @@
     executable = true
     refreshPeriod = "168h"
 
-# # v2.45 has opi version
-# [".local/bin/dua"] 
-#     type = "archive-file"
-#     url = {{ gitHubReleaseAssetURL "Byron/dua-cli" "v2.45.0"  "dua-v*-x86_64-unknown-linux-musl" | quote }}
-#     path = "./dua"
-#     executable = true
-#     refreshPeriod = "168h"
-
 # 4.0.4
 [".local/bin/pueue"]
     type = "file"
@@ -95,14 +98,6 @@
     url = {{ gitHubLatestReleaseAssetURL "Nukesor/pueue" "pueued-x86_64-unknown-linux-musl" | quote }}
     executable = true
     refreshPeriod = "168h"
-
-# # there is a package for cli, error with tar
-# [".local/bin/tree-sitter"]
-#     type = "archive-file"
-#     url = {{ gitHubLatestReleaseAssetURL "tree-sitter/tree-sitter" "tree-sitter-linux-x64.gz" | quote }}
-# 	path = "tree-sitter-linux-x64"
-#     executable = true
-#     refreshPeriod = "168h"
 
 # 2.0.2
 [".local/bin/ghgrab"]
@@ -157,6 +152,21 @@
     refreshPeriod = "168h"
 {{ else }}
 {{ end }}
+
+# # v2.45 has opi version
+# [".local/bin/dua"] 
+#     type = "archive-file"
+#     url = {{ gitHubReleaseAssetURL "Byron/dua-cli" "v2.45.0"  "dua-v*-x86_64-unknown-linux-musl" | quote }}
+#     path = "./dua"
+#     executable = true
+#     refreshPeriod = "168h"
+# # there is a package for cli, error with tar
+# [".local/bin/tree-sitter"]
+#     type = "archive-file"
+#     url = {{ gitHubLatestReleaseAssetURL "tree-sitter/tree-sitter" "tree-sitter-linux-x64.gz" | quote }}
+# 	path = "tree-sitter-linux-x64"
+#     executable = true
+#     refreshPeriod = "168h"
 
 	# url = "https://github.com/ful1e5/Google_Cursor/releases/download/v2.0.0/GoogleDot-Black.tar.gz"
 # from cargo

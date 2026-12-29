@@ -1,0 +1,94 @@
+keep_articles_days = 0
+notify_after_sync_cmd = "notify-send \"{summary}\" \"{body}\""    # note the escaped double quotes!
+date_format = "%d-%m-%y"
+zen_mode_show_header = false
+
+# Layout
+# feed_list_focused_width = "15%"
+# article_list_focused_width = "85%"
+# article_list_focused_height = "75%"
+# article_content_focused_height = "80%"
+feed_list_focused_width = "15%"
+article_list_focused_width = "100%"
+article_list_focused_height = "70%"
+article_content_focused_height = "90%"
+
+# startup_commands = ["add tag watch #f89820", "add tag listen green", "add tag kindle yellow", "add tag saved red"]
+
+feed_list = [
+  'query: "Today Unread" today unread',
+  'query: "Today Marked" today marked',
+'query: "YT unwatched" unread feedurl:"www.youtube.com"',
+'query: "alerts unread" unread feedurl:"www.google.com/alerts"',
+  'query: "reddit unread" unread feedurl:"reddit.com/r"',
+  "* categories",
+  "tags",
+  "feeds",
+]
+
+share_targets = [
+  "clipboard",
+  "yt-stats setsid -f yt.clj stats -n -u {url}",
+  "dl-audio setsid -f url.lua --dlAudio {url}",
+  "dl-video setsid -f url.lua --dlVideo {url}",
+  "kindle setsid -f url.lua --kindle --email {url}",
+  "mpv-popup setsid -f url.lua --mpvPopup {url}",
+  "mpv-audio setsid -f url.lua --mpvAudio {url}",
+  "mpv-fullscreen setsid -f url.lua --mpvFullscreen {url}",
+  "mpv-video setsid -f url.lua --mpvVideo {url}",
+  "read-url setsid -f url.lua --read {url}",
+  "speed-read setsid -f url.lua --speed {url}",
+  "swayimg swayimg {url}",
+  "telegram",
+  "sauron sauron.sh {url}",
+  "dmenu ~/.config/newsboat/dmenuhandler.sh {url}",
+]
+
+# Enclosures attachments of the article
+# enclosure_command = "xdg-open {url}"
+video_enclosure_command = "mpv {url}"
+image_enclosure_command =  "swayimg {url}"
+# audio_enclosure_command is not set by default (enclosure command is used)
+
+[input_config.mappings]
+# Help & launchers
+"f1" = ["helpinput"]
+
+[input_config.articles_mappings]
+#works with bulk selection f - flag
+# broken
+"space space" = ["share sauron"]
+"space m" = ["share dmenu"]
+"space i" = ["share swayimg"]
+# "space I" = ["share sxiv"] # Batch all-unread still needs flagging or a wrapper script
+
+"space c"       = ["cmd share clipboard"] # there is ; y
+
+"space d" = ["share dl-audio"]
+"space D" = ["share dl-audio article unread"]
+"space y" = ["share dl-video"]
+"space Y" = ["share dl-video ararticle unread"]
+"space k" = ["share kindle"]
+"space K" = ["share kindle ararticle unread"]
+
+# Media
+"space j" = ["share yt-stats"]
+"space p" = ["share mpv-popup"]
+"space P" = ["share mpv-popup ararticle unread"]
+"space a" = ["share mpv-audio"]
+"space A" = ["share mpv-audio ararticle unread"]
+"space f" = ["share mpv-fullscreen"]
+"space F" = ["share mpv-fullscreen ararticle unread"]
+"space v" = ["share mpv-video"]
+"space V" = ["share mpv-video article unread"]
+
+# Read / RSVP
+"space r" = ["share read-url"]
+"space R" = ["share read-url ararticle unread"]
+"space s" = ["share speed-read"]
+
+[input_config.content_mappings]
+"J"         = ["in content move pagedown"]
+"K"         = ["in content move pageup"]
+"C-d"         = ["in content move pagedown"]
+"C-u"         = ["in content move pageup"]
