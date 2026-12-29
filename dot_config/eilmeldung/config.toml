@@ -1,7 +1,11 @@
 keep_articles_days = 0
 notify_after_sync_cmd = "notify-send \"{summary}\" \"{body}\""    # note the escaped double quotes!
+
+# Article Display
+article_table = "{flagged},{read},{marked},{tag_icons},{age},{title}"
 date_format = "%d-%m-%y"
 zen_mode_show_header = false
+content_show_urls = false # should it expend the link
 
 # Layout
 # feed_list_focused_width = "15%"
@@ -13,16 +17,23 @@ article_list_focused_width = "100%"
 article_list_focused_height = "70%"
 article_content_focused_height = "90%"
 
-# startup_commands = ["add tag watch #f89820", "add tag listen green", "add tag kindle yellow", "add tag saved red"]
+# startup_commands = ["add tag watch #f89820", "add tag listen green", "add tag kindle yellow", "add tag saved red", "add tag short magenta"]
+
+# "in articles read title:/Anzeige:|g\\+|heise\\+|heise-Angebot/",   # mark paywall articles and ads as read
+after_sync_commands = [ "query lastsync",                                                  # operate on articles that were synced
+'tag short feedurl:"www.youtube.com" title:"#shorts"',
+'tag short feedurl:"www.youtube.com" summary:"#shorts"',
+"collapse all", # expand scope unread 
+"refresh" ]   
 
 feed_list = [
-  'query: "Today Unread" today unread',
+  "tags",
   'query: "Today Marked" today marked',
+  'query: "Today Unread" today unread',
 'query: "YT unwatched" unread feedurl:"www.youtube.com"',
 'query: "alerts unread" unread feedurl:"www.google.com/alerts"',
   'query: "reddit unread" unread feedurl:"reddit.com/r"',
   "* categories",
-  "tags",
   "feeds",
 ]
 
@@ -44,6 +55,24 @@ share_targets = [
   "dmenu ~/.config/newsboat/dmenuhandler.sh {url}",
 ]
 
+# share_targets = [
+#   "clipboard",
+#   "kindle setsid -f url.lua --kindle --email {url}",
+#   "stats-yt setsid -f yt.clj stats -n -u {url}",
+#   "audio-dl setsid -f url.lua --dlAudio {url}",
+#   "video-dl setsid -f url.lua --dlVideo {url}",
+#   "popup-mpv setsid -f url.lua --mpvPopup {url}",
+#   "audio-mpv setsid -f url.lua --mpvAudio {url}",
+#   "fullscreen-mpv setsid -f url.lua --mpvFullscreen {url}",
+#   "video-mpv setsid -f url.lua --mpvVideo {url}",
+#   "read-url setsid -f url.lua --read {url}",
+#   "speed-read setsid -f url.lua --speed {url}",
+#   "swayimg swayimg {url}",
+#   "telegram",
+#   "sauron sauron.sh {url}",
+#   "dmenu ~/.config/newsboat/dmenuhandler.sh {url}",
+# ]
+
 # Enclosures attachments of the article
 # enclosure_command = "xdg-open {url}"
 video_enclosure_command = "mpv {url}"
@@ -52,39 +81,44 @@ image_enclosure_command =  "swayimg {url}"
 
 [input_config.mappings]
 # Help & launchers
+# prefix confirm for corfirmation message
 "f1" = ["helpinput"]
+"; r" = ["read flagged", "confirm unflag flagged"]
+"; m" = ["read marked", "confirm unmark marked"]
+"; f" = ["filter clear"]
 
 [input_config.articles_mappings]
-#works with bulk selection f - flag
+#works with bulk selection f/i - flag
+# uppercase marks the articles as read
 # broken
 "space space" = ["share sauron"]
 "space m" = ["share dmenu"]
 "space i" = ["share swayimg"]
-# "space I" = ["share sxiv"] # Batch all-unread still needs flagging or a wrapper script
+# "space I" = ["share swayimg"] # Batch all-unread still needs flagging or a wrapper script
 
 "space c"       = ["cmd share clipboard"] # there is ; y
 
 "space d" = ["share dl-audio"]
-"space D" = ["share dl-audio article unread"]
+"space D" = ["share dl-audio article flagged", "read flagged"]
 "space y" = ["share dl-video"]
-"space Y" = ["share dl-video ararticle unread"]
+"space Y" = ["share dl-video article flagged", "read flagged"]
 "space k" = ["share kindle"]
-"space K" = ["share kindle ararticle unread"]
+"space K" = ["share kindle article flagged", "read flagged"]
 
 # Media
 "space j" = ["share yt-stats"]
 "space p" = ["share mpv-popup"]
-"space P" = ["share mpv-popup ararticle unread"]
+"space P" = ["share mpv-popup article flagged", "read flagged"]
 "space a" = ["share mpv-audio"]
-"space A" = ["share mpv-audio ararticle unread"]
+"space A" = ["share mpv-audio article flagged", "read flagged"]
 "space f" = ["share mpv-fullscreen"]
-"space F" = ["share mpv-fullscreen ararticle unread"]
+"space F" = ["share mpv-fullscreen article flagged", "read flagged"]
 "space v" = ["share mpv-video"]
-"space V" = ["share mpv-video article unread"]
+"space V" = ["share mpv-video article flagged", "read flagged"]
 
 # Read / RSVP
 "space r" = ["share read-url"]
-"space R" = ["share read-url ararticle unread"]
+"space R" = ["share read-url article flagged", "read flagged"]
 "space s" = ["share speed-read"]
 
 [input_config.content_mappings]
