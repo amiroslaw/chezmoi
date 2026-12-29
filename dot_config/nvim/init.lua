@@ -857,6 +857,7 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 	nmap('<c-f>', '<cmd>Telescope smart_open <cr>', 'Smart open')
 	telescope.load_extension "aerial"
 	nmap('tt', '<cmd>Telescope aerial<cr>', 'outline/header picker') -- list of the pickers
+	telescope.load_extension("yank_history") 
 	-- telescope.load_extension 'heading' -- doesn't work with many entities 
 	-- nmap('tt', '<cmd>Telescope heading sorting_strategy=ascending, <cr>', 'Heading search')
 -- Reverses the list so the order is flipped inside the picker window
@@ -868,9 +869,32 @@ local live_grep_args_shortcuts = require("telescope-live-grep-args.shortcuts")
 	-- 	},
 	--   })
 	-- end, 'Heading search')
-	-- telescope.load_extension("yank_history") 
-	-- nmap('ty', '<cmd>Telescope yank_history <cr>')
 end -- }}} 
+
+--{{{= yanky https://github.com/gbprod/yanky.nvim#%EF%B8%8F-special-put
+	-- maybe causes crash
+local ok_yanky, yanky = pcall(require, 'yanky')
+if ok_yanky then
+  yanky.setup {
+  picker = {
+	telescope = {
+      use_default_mappings = false,
+      mappings = {
+        default = require('yanky.telescope.mapping').put('p'),
+      },
+    },
+  }}
+
+map({ 'n', 'x' }, '<c-p>', function() telescope.extensions.yank_history.yank_history() end,  'Open Yank History (Telescope)' )
+map({'n', 'x'}, 'p', "<Plug>(YankyPutAfter)", 'Put after', { noremap = false })
+map({'n', 'x'}, 'P', "<Plug>(YankyPutAfterLinewise)", 'Put after linewise', { noremap = false })
+xmap('p', "<Plug>(YankyPutAfter)", 'Put after in visual', { noremap = false })
+nmap("<A-n>", "<Plug>(YankyCycleForward)", 'Cycle yank forward', { noremap = false })
+nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = false })
+-- nmap('y', "<Plug>(YankyYank)", { noremap = false }) -- preserve_cursor_position
+end
+
+-- }}} 
 
 --{{{= urlview
 -- https://github.com/axieax/urlview.nvim
@@ -886,17 +910,6 @@ nmap('<leader>v', ':PrevimOpen <CR>', 'Open preview')
 vim.g.previm_disable_default_css = 1
 vim.g.previm_custom_css_path = HOME .. '/.config/nvim/custom/md-prev.css' -- }}} 
 
---{{{= yanky
-	-- maybe causes crash
--- https://github.com/gbprod/yanky.nvim#%EF%B8%8F-special-put
-nmap('p', "<Plug>(YankyPutAfter)", 'Put after', { noremap = false })
-nmap('P', "<Plug>(YankyPutAfterLinewise)", 'Put after linewise', { noremap = false })
--- nmap('y', "<Plug>(YankyYank)", { noremap = false }) -- preserve_cursor_position
-nmap('<c-p>', ':YankyRingHistory <cr>', 'Yanky history') -- list; can be manage by Telescope
-xmap('p', "<Plug>(YankyPutAfter)", 'Put after in visual', { noremap = false })
-nmap("<A-n>", "<Plug>(YankyCycleForward)", 'Cycle yank forward', { noremap = false })
-nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = false })
--- }}} 
 
 --{{{= nvim-cmp https://github.com/hrsh7th/nvim-cmp
 local ok_cmp, cmp = pcall(require, 'cmp')
