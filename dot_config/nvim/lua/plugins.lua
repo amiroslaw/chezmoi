@@ -19,7 +19,7 @@ return {
 		config = true,
 		event = 'VeryLazy',
 	},
-	{ 'mg979/vim-visual-multi', branch = 'master' },
+	{'colomb8/mc-cavallo.nvim'}, -- native  multicursor
 	{ "tpope/vim-repeat", event = "VeryLazy" },
 	  {"dsummersl/diffundo.nvim", build = false, dependencies = { "tpope/vim-repeat", }},
 	'chentoast/marks.nvim',
@@ -206,6 +206,7 @@ return {
 		  shfmt = { "bash" },
 		  ktfmt = { "kotlin" },
 		  fennel = { "fnlfmt" },
+		  xml = {'xmlformatter'},
 		  -- asciidoctor = { "zprint", "clang-format" },
 		  java = { "clang-format" },
 		},

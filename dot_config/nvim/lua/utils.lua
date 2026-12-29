@@ -3,27 +3,61 @@
 local M = {}
 
 --------------------------------------------------
---                 multicursor                  --
+--              selection wrapper               --
 --------------------------------------------------
-local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
-
-function M.has_multicursors()
-  return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}) > 0
+local function has_ts_parser()
+  local ok, parser = pcall(vim.treesitter.get_parser, 0)
+  return ok and parser ~= nil
 end
 
-function M.word_start_motion()
-  local col = vim.fn.col('.')
-  local line = vim.fn.getline('.')
-  local cur_char = line:sub(col, col)
-  local prev_char = col > 1 and line:sub(col - 1, col - 1) or ''
+local orig_pos = nil
+local para_count = 0
 
-  if cur_char:match('%s') then
-    return 'w'
+local function select_paragraphs(count)
+  -- Exit visual mode cleanly first so repeated keys never misfire as 'p' (put)
+  vim.cmd('normal! \27')
+  if orig_pos then
+    vim.api.nvim_win_set_cursor(0, orig_pos)
   end
-  if prev_char:match('[%w_]') then
-    return 'b'
+
+  -- Select current inner paragraph
+  vim.cmd('normal! vip')
+
+  -- Extend down by (count - 1) additional paragraphs
+  if count > 1 then
+    vim.cmd('normal! ' .. (count - 1) .. '}')
   end
-  return ''
+end
+
+function M.expand_selection()
+  if has_ts_parser() then
+    require('vim.treesitter._select').select_parent(vim.v.count1)
+    return
+  end
+
+  local mode = vim.fn.mode()
+  if mode == 'n' then
+    orig_pos = vim.api.nvim_win_get_cursor(0)
+    para_count = 1
+  else
+    para_count = para_count + 1
+  end
+  select_paragraphs(para_count)
+end
+
+function M.shrink_selection()
+  if has_ts_parser() then
+    require('vim.treesitter._select').select_child(vim.v.count1)
+    return
+  end
+
+  if para_count > 1 then
+    para_count = para_count - 1
+    select_paragraphs(para_count)
+  else
+    para_count = 0
+    vim.cmd('normal! \27')
+  end
 end
 
 --------------------------------------------------
@@ -315,6 +349,34 @@ end
 --   vim.cmd("startinsert")
 -- end
 -- vim.keymap.set("n", "gX", vertopen_url, { desc = "Open URL under cursor with reader (new tab)" 
+--
+--
+
+--------------------------------------------------
+--                 multicursor                  --
+--------------------------------------------------
+---I had issue with that, so I use a plugin
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+
+function M.has_multicursors()
+  return #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}) > 0
+end
+
+function M.word_start_motion()
+  local col = vim.fn.col('.')
+  local line = vim.fn.getline('.')
+  local cur_char = line:sub(col, col)
+  local prev_char = col > 1 and line:sub(col - 1, col - 1) or ''
+
+  if cur_char:match('%s') then
+    return 'w'
+  end
+  if prev_char:match('[%w_]') then
+    return 'b'
+  end
+  return ''
+end
+
 
 return M
 

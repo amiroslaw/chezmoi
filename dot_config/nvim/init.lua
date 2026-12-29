@@ -1,6 +1,6 @@
 -- folding format --{{{= plugin name [url]}}} for better search \{=
 -- S-k - jump to help page
--- free keybinding leader-b/B, c-h/l 
+-- free keybinding leader-b/B, c-h/l A-cr A-bs
 -- esc something
 -- enter 
 -- TODO 
@@ -446,6 +446,26 @@ vim.fn.setreg('u', 'a]()hp0i[') -- markdown link
 vim.fn.setreg('f', 'f)a kb  ') 
 -- }}} 
 
+--{{{ UTILS
+nleader("c", utils.chezmoi_re_add, "Chezmoi re-add current file" )
+nmap("gX", utils.vertopen_url, "Preview website in markdown")
+nmap("<A-y>", utils.copy_ref({}), "Copy file path" )
+vmap("<A-y>", utils.copy_ref({ visual = true }), "Copy file path with line range" )
+
+-- jump paragraphs next line in insert mode
+map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
+map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
+
+-- Increase /decrease selection
+map({ 'n', 'x' }, '<M-o>', utils.expand_selection, 'Increase selection' )
+imap('<M-o>', function()
+  vim.cmd('stopinsert')
+  vim.schedule(utils.expand_selection)
+end, 'Increase selection' )
+vmap('<M-i>', utils.shrink_selection,  'Decrease selection' )
+
+--}}} 
+
 --{{{= PLUGINS
 	-- Move small configuration to plugins.lua, left only shortcuts
 require("lazy").setup("plugins")
@@ -453,30 +473,6 @@ nmap('<F11>', ':Lazy<CR>', 'Open Lazy')
 
 nmap('t;', ':AerialToggle<CR>', 'AerialToggle')
 
---------------------------------------------------
-----                    utils                     ----
---------------------------------------------------
-nleader("c", utils.chezmoi_re_add, "Chezmoi re-add current file" )
-nmap("gX", utils.vertopen_url, "Preview website in markdown")
-nmap("<A-y>", utils.copy_ref({}), "Copy file path" )
-vmap("<A-y>", utils.copy_ref({ visual = true }), "Copy file path with line range" )
--- jump paragraphs next line in insert mode
-map({'n', 'i', 'x', 'v'}, '<C-j>', utils.symbol_jump('next'), 'Next symbol (or paragraph)')
-map({'n', 'i', 'x', 'v'}, '<C-k>', utils.symbol_jump('prev'), 'Previous symbol (or paragraph)')
-
-nmap('<C-n>', function()
-  if not utils.has_multicursors() then
-    return '2q=' .. utils.word_start_motion() .. '1Q*'
-  end
-  return '1Qn'
-end, 'Add cursor at match start and select next occurrence', { expr = true, remap = true  })
-
-nmap('<Esc>', function()
-  if utils.has_multicursors() then
-    return ']C1q=<Cmd>nohlsearch<CR>'
-  end
-  return '<Cmd>nohlsearch<CR><Esc>'
-end, 'Finish multicursor selection and clear search highlights', { expr = true, remap = true  })
 
 -- require("conform").formatters.stylua = {
 -- 	args = { '--config-path', vim.fn.expand '~/.config/stylua/stylua.toml' },
@@ -516,6 +512,27 @@ if ok_surround then
 		},
 	})
 end
+
+--{{{ mc-cavallo multicursor https://github.com/colomb8/mc-cavallo.nvim
+
+local ok, multicursor = pcall(require, "mc-cavallo")
+if ok then
+multicursor.setup({
+  -- omit entries to use their default values
+  keymaps = {
+    -- set to false to disable a keymap
+    start = '<C-n>', -- Normal and Visual mode
+    skip = '<C-x>', -- Normal mode
+    up = '<M-S-k>', -- Normal mode like block selection
+    down = '<M-S-j>', -- Normal mode
+    -- togglefm = '<C-q>', -- Normal mode, Toggles Neovim's native follow-mode for multicursors
+    exit = '<C-l>', -- Normal, Visual and Insert mode
+  },
+})
+end
+
+--}}} 
+
 
 --""""""""""""""""""
 -- jqx https://github.com/gennaro-tedesco/nvim-jqx
@@ -878,7 +895,7 @@ nmap('P', "<Plug>(YankyPutAfterLinewise)", 'Put after linewise', { noremap = fal
 nmap('<c-p>', ':YankyRingHistory <cr>', 'Yanky history') -- list; can be manage by Telescope
 xmap('p', "<Plug>(YankyPutAfter)", 'Put after in visual', { noremap = false })
 nmap("<A-n>", "<Plug>(YankyCycleForward)", 'Cycle yank forward', { noremap = false })
-nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = false }) 
+nmap("<A-p>", "<Plug>(YankyCycleBackward)", 'Cycle yank backward', { noremap = false })
 -- }}} 
 
 --{{{= nvim-cmp https://github.com/hrsh7th/nvim-cmp
@@ -1341,6 +1358,7 @@ vim.lsp.enable({
 	"clojure_lsp",
 	"lua_ls",
 	"templ",
+	"lemminx",
 	-- "jdtls" in nvim-java
 -- 'java_language_server'
   -- "css_ls",
@@ -1491,18 +1509,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
   end,
 })
-
--- Increase alt-enter; decrease alt-backspace selection
-vim.keymap.set({'n', 'x', 'i'}, '<A-CR>', function()
-	if vim.api.nvim_get_mode().mode == 'i' then
-		vim.cmd('normal! <C-O>')
-	end
-	require('vim.treesitter._select').select_parent(vim.v.count1)
-end, {desc = "Increase selection"})
-
-vim.keymap.set('x', '<A-BS>', function()
-	require('vim.treesitter._select').select_child(vim.v.count1)
-end, {desc = "Decrease selection"})
 
 -- -- Diagnostic Config See :help vim.diagnostic.Opts
 vim.diagnostic.config({
