@@ -364,6 +364,8 @@ nnoremap > 4<c-w><
 nnoremap < 4<c-w>>
 
 " CLIPBOARD COPY
+" plugin
+nnoremap yP :copyas <cr>
 " yank current directory path into the clipboard
 nnoremap yd :yankPathRoot <cr>
 command! yankPathRoot echo -n %d | wl-copy %i
