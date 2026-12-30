@@ -8,3 +8,21 @@ git:
   diffRenderers:
     - colorArg: never
       command: delta --dark --paging=never
+customCommands:
+  - key: "<a-d>"
+    context: "files"
+    description: "Diff all changes in CodeDiff"
+    command: "git difftool -y --dir-diff --tool=codediff-dir HEAD"
+    output: terminal
+
+  - key: "<a-d>"
+    context: "commits"
+    description: "Diff commit in CodeDiff"
+    command: "git difftool -y --dir-diff --tool=codediff-dir {{.SelectedLocalCommit.Hash}}~1 {{.SelectedLocalCommit.Hash}}"
+    output: terminal
+
+  - key: "<a-d>"
+    context: "commitFiles"
+    description: "Diff this file in CodeDiff"
+    command: "git difftool -y --tool=codediff {{.SelectedLocalCommit.Hash}}~1 {{.SelectedLocalCommit.Hash}} -- {{.SelectedCommitFile.Name | quote}}"
+    output: terminal

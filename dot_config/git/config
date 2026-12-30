@@ -27,6 +27,7 @@
   prompt = false
 [diff]
 	tool = codediff
+	# tool = meld
 [merge]
 	tool = meld
 ; for orgi file
@@ -40,6 +41,8 @@
 	trustExitCode = true
 [difftool "codediff"]
 	cmd = nvim \"$LOCAL\" \"$REMOTE\" +\"CodeDiff --exit-on-close file $LOCAL $REMOTE\"
+[difftool "codediff-dir"]
+	cmd = nvim +\"CodeDiff --exit-on-close dir $LOCAL $REMOTE\"
 [mergetool "codediff"]
 	cmd = nvim \"$MERGED\" -c \"CodeDiff --exit-on-close merge \\\"$MERGED\\\"\"
 [difftool "nvimdiff"]
