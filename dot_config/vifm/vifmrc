@@ -378,12 +378,26 @@ command! yankName echo -n %c | wl-copy %i
 " yank root of current file's name (without extension) into the clipboard
 nnoremap yr :yankRootName <cr>
 command! yankPathRoot echo -n %c:r | wl-copy %i
-nnoremap yc :copyFile <cr>
-command! copyFile xclip-copyfile %f
-nnoremap yx :cutFile <cr>
-command! cutFile xclip-cutfile %f
-nnoremap yv :pasteFile <cr>
-command! pasteFile xclip-pastefile
+"nnoremap yc :copyFile <cr>
+"command! copyFile xclip-copyfile %f
+"nnoremap yx :cutFile <cr>
+"command! cutFile xclip-cutfile %f
+"nnoremap yv :pasteFile <cr>
+"command! pasteFile xclip-pastefile
+
+" Selection shelf, stored in register a, you can add files and move/paste them
+"" add to the a register, remove previous entries
+command! shelfnew :yank a
+command! shelfadd :yank A
+command! shelfcopy :put a
+" clear register
+command! shelfmove :put! a
+command! shelflist :registers a
+nnoremap rn :shelfnew<cr>
+nnoremap ry :shelfadd<cr>
+nnoremap rp :shelfcopy<cr>
+nnoremap rd :shelfmove<cr>
+nnoremap rs :shelflist<cr>
 
 " OPENING FILES
 ":filetype, but this command is ignored if not running in X. In X :filextype is equal to :filetype. 
@@ -659,6 +673,15 @@ mark W /media/winC
 "command! yankName echo -n %c | xclip -sel clip %i
 "}}} 
 
+" command with a param
+" usage: :shelf new|add|copy|move|list
+"command! shelf :if '%a' == 'new' | yank a
+"    \ | elseif '%a' == 'add' | yank A
+"    \ | elseif '%a' == 'copy' | put a
+"    \ | elseif '%a' == 'move' | put! a
+"    \ | elseif '%a' == 'list' | registers a
+"    \ | else | echo 'use: new add copy move list'
+"    \ | endif
 
 " use Vim to diff files
 " uses selection of the current pane when it contains more than one file
