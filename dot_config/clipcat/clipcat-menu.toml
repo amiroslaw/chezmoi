@@ -7,7 +7,8 @@ line_length = 200
 menu_length = 22
 menu_prompt = "Clipcat"
 extra_arguments = []
-# extra_arguments = ["-multi-select"] doesn't work
+# doesn't work
+# extra_arguments = ["-multi-select"] 
 
 [dmenu]
 line_length = 100

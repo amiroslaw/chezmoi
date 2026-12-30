@@ -1,30 +1,33 @@
+# https://www.chezmoi.io/reference/special-files/chezmoiexternal-format/#__tabbed_2_1
 # chezmoi apply --include externals
 # important for archive-file
 # if after unzip a file is in a folder `./filename` should be added 
 # linux versions - musl - ok jak jest tylko to 
 # https://www.chezmoi.io/reference/templates/github-functions/gitHubLatestReleaseAssetURL/
 
-# stripComponents	= 1 gdzy chcemy wypakować od razu pliki bez tworzenia dodatkowego katalogu - ważne bo przy `[]` chezmoi już tworzy własny katalog
+# stripComponents	= 1 gdzy chcemy wypakować od razu pliki bez tworzenia dodatkowego katalogu jeśli w paczce pliki są w takowym - ważne bo przy `[]` chezmoi już tworzy własny katalog
 # path - where the file is located in the archive  `./name` means it is inside a folder
 
-# BUILD
 # without refreshPeriod you should run, this otherwise it won't fetch the repo
 # chezmoi apply --refresh-externals 
-[".cache/chezmoi/tmp/fasder"]
-	type = "git-repo" 
-	url = "https://github.com/wyne/fasder.git"
-
-[".cache/chezmoi/tmp/clipcat.rpm"]
-	type = "file" 
-    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*.x86_64.rpm" | quote }}
-
-[".cache/chezmoi/tmp/voxtype.rpm"]
-	type = "file" 
-    url = {{ gitHubLatestReleaseAssetURL "peteonrails/voxtype" "voxtype*.x86_64.rpm" | quote }}
 
 [".config/zgenom"]
 	type = "git-repo" 
 	url = "https://github.com/jandamm/zgenom.git"
+
+# BUILD
+[".cache/chezmoi/tmp/fasder"]
+	type = "git-repo" 
+	url = "https://github.com/wyne/fasder.git"
+
+# RPM try to avoid that cos of dependency hell
+[".cache/chezmoi/tmp/voxtype.rpm"]
+	type = "file" 
+    url = {{ gitHubLatestReleaseAssetURL "peteonrails/voxtype" "voxtype*.x86_64.rpm" | quote }}
+
+# # [".cache/chezmoi/tmp/clipcat.rpm"]
+# 	type = "file" 
+#     url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*.x86_64.rpm" | quote }}
 
 # FILES
 [".local/bin/bb"]
@@ -85,6 +88,47 @@
 	url = {{ gitHubReleaseAssetURL "localsend/localsend" "v1.18.2" "LocalSend-CLI-*-linux-x86-64.tar.gz" | quote }}
     path = "localsend-cli"
     executable = true
+    refreshPeriod = "168h"
+
+# # /clipcat-0.33.0-x86_64-linux/bin/clipcatd
+# doesn't work for a bunch files, maybe just download tar.gz file and extract
+# [".local/bin"]
+# 	type = "archive" 
+#     url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+# 	stripComponents = 2
+# 	include = ["clipcatd", "clipcatctl", "clipcat-menu", "clipcat-notify", "clipcat-gui"]
+#     # include = ["*/bin/**"]
+#     refreshPeriod = "168h"
+
+[".local/bin/clipcatd"]
+	type = "archive-file" 
+    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+	path = "./bin/clipcatd"
+	executable = true
+    refreshPeriod = "168h"
+[".local/bin/clipcatctl"]
+	type = "archive-file" 
+    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+	path = "./bin/clipcatctl"
+	executable = true
+    refreshPeriod = "168h"
+[".local/bin/clipcat-menu"]
+	type = "archive-file" 
+    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+	path = "./bin/clipcat-menu"
+	executable = true
+    refreshPeriod = "168h"
+[".local/bin/clipcat-notify"]
+	type = "archive-file" 
+    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+	path = "./bin/clipcat-notify"
+	executable = true
+    refreshPeriod = "168h"
+[".local/bin/clipcat-gui"]
+	type = "archive-file" 
+    url = {{ gitHubLatestReleaseAssetURL "xrelkd/clipcat" "clipcat-*x86_64-linux.tar.gz" | quote }}
+	path = "./bin/clipcat-gui"
+	executable = true
     refreshPeriod = "168h"
 
 # 4.0.4

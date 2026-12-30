@@ -28,6 +28,7 @@
 (def cheatsheets {
 :clip  [
   {:abbr :cl :title :clipboard-list :desc "clipboard list" :cmd "clipcat.clj menu --paste"}
+  {:abbr :cm :title :clipcat-manager :desc "clipcat gui manager" :cmd "clipcat-gui manager"}
   (:selection-paste duplicated)
   {:abbr :jc :title :join :desc "join" :cmd "clipcat.clj join --input"}
   {:abbr :rc :title :remove-item-clipboard :desc "remove item from clipboard" :cmd "clipcat-menu remove"}

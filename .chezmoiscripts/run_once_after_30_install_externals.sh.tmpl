@@ -8,11 +8,11 @@ TMP="$HOME/.cache/chezmoi/tmp"
 mkdir -p "$TMP"
 mkdir -p "$LOCAL_BIN_DIR"
 
-echo "🔨 install clipcat..."
-sudo zypper --no-gpg-checks install -y $TMP/clipcat.rpm
-
 echo "🔨 install voxtype..."
 sudo zypper --no-gpg-checks install -y $TMP/voxtype.rpm
+
+# echo "🔨 install clipcat..."
+# sudo zypper --no-gpg-checks install -y $TMP/clipcat.rpm
 
 go install codeberg.org/readeck/go-readability/cmd/go-readability@latest
 

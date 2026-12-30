@@ -6,25 +6,31 @@ pid_file = "/run/user/1000/clipcatd.pid"
 primary_threshold_ms = 5000
 max_history = 500
 # i'm not sure for what is that if ther is enable_primary
-synchronize_selection_with_clipboard = false
 history_file_path = "/home/miro/.cache/clipcat/clipcatd-history"
+
+# Ignored when `[selection_sync]` is set.
+synchronize_selection_with_clipboard = false
 # snippets = []
 
-[log]
-# Emit log messages to a log file.
-# If this value is omitted, `clipcatd` will disable logging to a file.
-file_path = "/path/to/log/file"
-emit_journald = true
-emit_stdout = false
-emit_stderr = false
-level = "INFO"
+# Fine-grained selection synchronization rules. It doesn't list separate clipboards - clip and primary
+# When set, this takes precedence over `synchronize_selection_with_clipboard`.
+# Each field lists target selections to update when a clip is captured from
+# that source selection. Supported values: "clipboard", "primary", "secondary".
+# Remove `secondary` entries if you do not use X11 secondary selection.
+# Note: `secondary` is X11-only; on Wayland it is unsupported and will be skipped.
+# [selection_sync]
+# clipboard = ["clipboard"]
+# primary   = ["primary"]
+# secondary = ["clipboard", "primary"]
 
 [watcher]
 enable_clipboard = true
 enable_primary = false
 enable_secondary = false
+# Ignore clips that match any of these MIME types. for KeePassXC 
+sensitive_mime_types = ["x-kde-passwordManagerHint"]
 sensitive_x11_atoms = ["x-kde-passwordManagerHint"]
-filter_text_min_length = 1
+filter_text_min_length = 3
 filter_text_max_length = 20000000
 
 # Ignore text clips that match any of the provided regular expressions.
@@ -32,20 +38,11 @@ denied_text_regex_patterns = []
 capture_image = true
 filter_image_max_size = 5242880
 
-[grpc]
-enable_http = true
-enable_local_socket = true
-host = "127.0.0.1"
-port = 45045
-local_socket = "/run/user/1000/clipcat/grpc.sock"
-
-[dbus]
-enable = true
-
-[metrics]
-enable = true
-host = "127.0.0.1"
-port = 45047
+# Supported types: "trim", "normalize_line_endings" converts to unix \n, "strip_url_tracking_params", "replace_regex"
+[[watcher.transforms]]
+type = "normalize_line_endings"
+# [[watcher.transforms]]
+# type = "trim"
 
 [desktop_notification]
 enable = true
@@ -56,6 +53,25 @@ timeout_ms = 2000
 # a desktop notification will be emitted.
 # If this value is 0, no desktop notification will be emitted for long plaintext.
 long_plaintext_length = 2000
+
+[log]
+# Emit log messages to a log file.
+# If this value is omitted, `clipcatd` will disable logging to a file.
+file_path = "/path/to/log/file"
+emit_journald = true
+emit_stdout = false
+emit_stderr = false
+level = "INFO"
+
+[grpc]
+enable_http = true
+enable_local_socket = true
+host = "127.0.0.1"
+port = 45045
+local_socket = "/run/user/1000/clipcat/grpc.sock"
+
+[dbus]
+enable = true
 
 [[snippets]]
 [snippets.Directory]
